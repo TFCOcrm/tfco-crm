@@ -17,7 +17,7 @@ git pull --ff-only origin main
 
 echo "=== [3/4] Restarting TFCO CRM service (2-second zero-data-loss restart) ==="
 sudo systemctl restart tfco-crm.service
-sleep 2
+for i in 1 2 3 4 5 6; do curl -sf http://127.0.0.1:8080/ >/dev/null && break; sleep 2; done
 
 echo "=== [4/4] Verifying CRM HTTP health ==="
 HTTP_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://127.0.0.1:8080/)
