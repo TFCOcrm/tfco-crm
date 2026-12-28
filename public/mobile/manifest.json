@@ -1,0 +1,25 @@
+{
+  "name": "TFCO Mobile",
+  "short_name": "TFCO Mobile",
+  "description": "Tanveer Faisal & Co., Chartered Accountants — Staff Attendance & CRM Companion App",
+  "start_url": "/mobile/",
+  "scope": "/mobile/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f2942",
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,382 @@
+﻿# ============================================================================
+# TFCO MOBILE v1.0 — ATTENDANCE, GEOFENCING & VERIFICATION ENGINE
+# Tanveer Faisal & Co., Chartered Accountants, Pakistan
+# Single Shared Backend: extends D:\CRM_TFCO\data\database.json safely
+# - GPS-First Attendance (Haversine geofence, foreground-only, no tracking)
+# - Live Camera Verification (SHA-256 reuse check, private photo storage)
+# - Office, Client-Site & Other Authorized Location Check-In / Check-Out
+# - Pakistan Standard Time (PKT = UTC+05:00) server-verified timestamps
+# - HR Verification, Exception Workflow & Complete Audit Trail
+# ============================================================================
+
+function Get-PktNow {
+    $utc = (Get-Date).ToUniversalTime()
+    $pkt = $utc.AddHours(5)
+    return [PSCustomObject]@{
+        utcIso   = $utc.ToString("yyyy-MM-ddTHH:mm:ssZ")
+        pktDate  = $pkt.ToString("yyyy-MM-dd")
+        pktTime  = $pkt.ToString("HH:mm:ss")
+        pktShort = $pkt.ToString("hh:mm tt")
+        pktFull  = $pkt.ToString("yyyy-MM-dd HH:mm:ss") + " PKT"
+        pktObj   = $pkt
+    }
+}
+
+function Get-DistanceMeters([double]$lat1, [double]$lon1, [double]$lat2, [double]$lon2) {
+    $R = 6371000.0
+    $toRad = [Math]::PI / 180.0
+    $dLat = ($lat2 - $lat1) * $toRad
+    $dLon = ($lon2 - $lon1) * $toRad
+    $a = [Math]::Sin($dLat / 2.0) * [Math]::Sin($dLat / 2.0) +
+         [Math]::Cos($lat1 * $toRad) * [Math]::Cos($lat2 * $toRad) *
+         [Math]::Sin($dLon / 2.0) * [Math]::Sin($dLon / 2.0)
+    $c = 2.0 * [Math]::Atan2([Math]::Sqrt($a), [Math]::Sqrt(1.0 - $a))
+    return [Math]::Round($R * $c, 1)
+}
+
+function Get-MobileConfig($db) {
+    $c = if ($db -and $db.PSObject.Properties.Name -contains 'mobileConfig' -and $null -ne $db.mobileConfig) { $db.mobileConfig } else { $null }
+    return [PSCustomObject]@{
+        appName               = "TFCO Mobile"
+        tagline               = "Your TFCO CRM companion application."
+        version               = if ($c -and $c.version) { [string]$c.version } else { "1.0.0" }
+        releaseDate           = if ($c -and $c.releaseDate) { [string]$c.releaseDate } else { "2026-12-28" }
+        serviceEnabled        = if ($c -and $c.PSObject.Properties.Name -contains 'serviceEnabled') { [bool]$c.serviceEnabled } else { $true }
+        pwaUrl                = if ($c -and $c.pwaUrl) { [string]$c.pwaUrl } else { "https://crm.tanveerfaisalco.com/mobile/" }
+        downloadPageUrl       = if ($c -and $c.downloadPageUrl) { [string]$c.downloadPageUrl } else { "https://crm.tanveerfaisalco.com/mobile/download" }
+        androidDownloadUrl    = if ($c -and $c.androidDownloadUrl) { [string]$c.androidDownloadUrl } else { "" }
+        iphoneDownloadUrl     = if ($c -and $c.iphoneDownloadUrl) { [string]$c.iphoneDownloadUrl } else { "" }
+        androidStatus         = if ($c -and $c.androidDownloadUrl) { "Available" } else { "Install via PWA (Native APK Coming Soon)" }
+        iphoneStatus          = if ($c -and $c.iphoneDownloadUrl) { "Available" } else { "Install via Safari Home Screen (App Store Coming Soon)" }
+        installInstructions   = if ($c -and $c.installInstructions) { [string]$c.installInstructions } else { "Android (Chrome): Open the Mobile App link and tap 'Install App' or Menu -> Add to Home screen. iPhone (Safari): Open the link in Safari, tap the Share icon, and choose 'Add to Home Screen'." }
+        supportInfo           = if ($c -and $c.supportInfo) { [string]$c.supportInfo } else { "For login or attendance support, contact TFCO HR Officer (Rehman Shafiq) or CRM Administrator." }
+        officeName            = if ($c -and $c.officeName) { [string]$c.officeName } else { "TFCO Head Office" }
+        officeLat             = if ($c -and $null -ne $c.officeLat -and [string]$c.officeLat -ne "") { [double]$c.officeLat } else { $null }
+        officeLng             = if ($c -and $null -ne $c.officeLng -and [string]$c.officeLng -ne "") { [double]$c.officeLng } else { $null }
+        officeRadiusMeters    = if ($c -and $c.officeRadiusMeters) { [int]$c.officeRadiusMeters } else { 150 }
+        clientRadiusMeters    = if ($c -and $c.clientRadiusMeters) { [int]$c.clientRadiusMeters } else { 250 }
+        maxAccuracyMeters     = if ($c -and $c.maxAccuracyMeters) { [int]$c.maxAccuracyMeters } else { 100 }
+        lateAfterTime         = if ($c -and $c.lateAfterTime) { [string]$c.lateAfterTime } else { "09:30" }
+        photoRetentionDays    = if ($c -and $c.photoRetentionDays) { [int]$c.photoRetentionDays } else { 90 }
+        releaseHistory        = if ($c -and $c.releaseHistory) { @($c.releaseHistory) } else { @([PSCustomObject]@{ version="1.0.0"; date="2026-12-28"; notes="Initial release: GPS-first attendance, live camera verification, office & client-site check-in/out, HR verification." }) }
+        updatedAt             = if ($c -and $c.updatedAt) { [string]$c.updatedAt } else { "" }
+        updatedBy             = if ($c -and $c.updatedBy) { [string]$c.updatedBy } else { "" }
+    }
+}
+
+function Test-CanReviewAttendance($user) {
+    if ($null -eq $user) { return $false }
+    # Exclusive HR Officer control + Administrator oversight
+    return ($user.role -in @("HR Officer","Administrator"))
+}
+
+function Test-CanViewAllAttendance($user) {
+    if ($null -eq $user) { return $false }
+    return ($user.role -in @("HR Officer","Administrator","Partner","Executive Director"))
+}
+
+function Save-AttendancePhoto([string]$dataDir, [string]$attId, [string]$kind, [string]$photoDataUrl, $db) {
+    if ([string]::IsNullOrWhiteSpace($photoDataUrl)) { return $null }
+    # Strip data URL prefix
+    $b64 = $photoDataUrl
+    if ($b64 -match '^data:image/(jpeg|jpg|png|webp);base64,(.+)$') {
+        $b64 = $Matches[2]
+    }
+    try {
+        $bytes = [Convert]::FromBase64String($b64)
+    } catch {
+        throw "Invalid camera photo payload."
+    }
+    if ($bytes.Length -lt 500) { throw "Camera photo is empty or too small." }
+    if ($bytes.Length -gt 5242880) { throw "Camera photo exceeds 5 MB limit." }
+
+    # Compute SHA-256 hash to detect reused photographs!
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        $hashBytes = $sha.ComputeHash($bytes)
+        $photoHash = ([BitConverter]::ToString($hashBytes) -replace '-', '').ToLowerInvariant()
+    } finally { $sha.Dispose() }
+
+    $reused = $false
+    foreach ($rec in @($db.attendanceRecords)) {
+        if ($rec.checkInPhotoHash -eq $photoHash -or $rec.checkOutPhotoHash -eq $photoHash) {
+            $reused = $true; break
+        }
+    }
+
+    $photoDir = Join-Path $dataDir "attendance_photos"
+    if (-not (Test-Path $photoDir)) { New-Item -ItemType Directory -Path $photoDir -Force | Out-Null }
+    $fileName = "${attId}_${kind}.jpg"
+    $fullPath = Join-Path $photoDir $fileName
+    [System.IO.File]::WriteAllBytes($fullPath, $bytes)
+
+    return [PSCustomObject]@{
+        fileName  = $fileName
+        photoHash = $photoHash
+        sizeBytes = $bytes.Length
+        reused    = $reused
+    }
+}
+
+function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir) {
+    $now = Get-PktNow
+    $cfg = Get-MobileConfig $db
+    if (-not $cfg.serviceEnabled) { throw "TFCO Mobile attendance service is currently paused by Administrator." }
+
+    $records = New-Object System.Collections.ArrayList
+    foreach ($r in @($db.attendanceRecords)) { if ($null -ne $r) { [void]$records.Add($r) } }
+
+    # Duplicate / active session protection (server-side!)
+    $openToday = @($records | Where-Object { $_.employeeId -eq $user.id -and $_.attendanceDate -eq $now.pktDate -and [string]::IsNullOrWhiteSpace([string]$_.checkOutTimeUtc) }) | Select-Object -First 1
+    if ($null -ne $openToday) {
+        return [PSCustomObject]@{ error="You already have an active Check-In today ($($openToday.checkInTimePkt)). Please Check Out first."; code=409; existing=$openToday }
+    }
+    $clientReqId = if ($body.requestId) { [string]$body.requestId } else { "" }
+    if ($clientReqId) {
+        $dupReq = @($records | Where-Object { $_.requestId -eq $clientReqId }) | Select-Object -First 1
+        if ($null -ne $dupReq) { return [PSCustomObject]@{ ok=$true; duplicateIgnored=$true; record=$dupReq } }
+    }
+
+    $locType = if ($body.workLocationType -in @("TFCO Office","Client Site","Other Authorized Location")) { [string]$body.workLocationType } else { "TFCO Office" }
+    $verMethod = if ($body.verificationMethod -in @("GPS","Camera","GPS+Camera","Manual Exception")) { [string]$body.verificationMethod } else { "GPS" }
+    $explanation = if ($body.explanation) { ([string]$body.explanation).Trim() } else { "" }
+
+    # Client-site validation (RBAC enforced!)
+    $clientId = ""; $clientName = ""; $clientCode = ""; $engId = ""; $engTitle = ""
+    $targetClient = $null
+    if ($locType -eq "Client Site") {
+        $cid = ([string]$body.clientId).Trim()
+        if ([string]::IsNullOrWhiteSpace($cid)) { return [PSCustomObject]@{ error="Please select a client for Client Site attendance."; code=400 } }
+        $targetClient = @($db.clients | Where-Object { $_.id -eq $cid }) | Select-Object -First 1
+        if ($null -eq $targetClient) { return [PSCustomObject]@{ error="Selected client was not found."; code=404 } }
+        $perm = Get-UserAiScope $user
+        $isAuth = $perm.canAllClients -or ($targetClient.assignedEmployee -eq $user.id) -or ($targetClient.assignedEmployee -eq $user.fullName) -or ($targetClient.manager -eq $user.fullName)
+        if (-not $isAuth) { return [PSCustomObject]@{ error="Access denied: You are not authorized to select this client."; code=403 } }
+        $clientId = [string]$targetClient.id
+        $clientName = [string]$targetClient.name
+        $clientCode = if ($targetClient.code) { [string]$targetClient.code } else { $clientId }
+        if ($body.engagementId) {
+            $e = @($db.engagements | Where-Object { $_.id -eq [string]$body.engagementId -and $_.clientId -eq $clientId }) | Select-Object -First 1
+            if ($null -ne $e) { $engId = [string]$e.id; $engTitle = [string]$e.serviceType }
+        }
+    }
+
+    $attId = "ATT-" + $now.pktObj.ToString("yyyyMMdd") + "-" + (Get-Random -Minimum 1000 -Maximum 9999)
+    $flags = New-Object System.Collections.ArrayList
+    $distMeters = $null
+    $gpsLat = $null; $gpsLng = $null; $gpsAcc = $null
+    $approvalStatus = "Approved"
+    $attendanceStatus = "Present"
+
+    # Check late arrival against configurable PKT start time
+    $lateParts = $cfg.lateAfterTime.Split(':')
+    if ($lateParts.Count -ge 2) {
+        $lateCut = $now.pktObj.Date.AddHours([int]$lateParts[0]).AddMinutes([int]$lateParts[1])
+        if ($now.pktObj -gt $lateCut) { $attendanceStatus = "Late" }
+    }
+
+    # Process GPS if provided
+    $hasGps = ($null -ne $body.latitude -and $null -ne $body.longitude -and [string]$body.latitude -ne "" -and [string]$body.longitude -ne "")
+    if ($hasGps) {
+        $gpsLat = [double]$body.latitude
+        $gpsLng = [double]$body.longitude
+        $gpsAcc = if ($null -ne $body.accuracy -and [string]$body.accuracy -ne "") { [Math]::Round([double]$body.accuracy, 1) } else { $null }
+
+        if ($gpsLat -lt -90 -or $gpsLat -gt 90 -or $gpsLng -lt -180 -or $gpsLng -gt 180 -or ($gpsLat -eq 0 -and $gpsLng -eq 0)) {
+            [void]$flags.Add("Suspicious GPS Coordinates")
+            $approvalStatus = "Pending Verification"
+        }
+        if ($null -ne $gpsAcc -and $gpsAcc -gt $cfg.maxAccuracyMeters) {
+            [void]$flags.Add("Low GPS Accuracy (${gpsAcc}m)")
+            $approvalStatus = "Pending Verification"
+        }
+        if ($body.coordAgeSec -and [double]$body.coordAgeSec -gt 120) {
+            [void]$flags.Add("Stale Coordinates")
+            $approvalStatus = "Pending Verification"
+        }
+        if ($body.possibleMock -eq $true) {
+            [void]$flags.Add("Possible Mock Location Signal")
+            $approvalStatus = "Pending Verification"
+        }
+
+        if ($locType -eq "TFCO Office") {
+            if ($null -ne $cfg.officeLat -and $null -ne $cfg.officeLng) {
+                $distMeters = Get-DistanceMeters $gpsLat $gpsLng $cfg.officeLat $cfg.officeLng
+                if ($distMeters -gt $cfg.officeRadiusMeters) {
+                    [void]$flags.Add("Outside Authorized Office Geofence (${distMeters}m > $($cfg.officeRadiusMeters)m)")
+                    $approvalStatus = "Pending Verification"
+                }
+            } else {
+                [void]$flags.Add("Office GPS Coordinates Not Yet Configured by Admin")
+                $approvalStatus = "Pending Verification"
+            }
+        } elseif ($locType -eq "Client Site" -and $null -ne $targetClient) {
+            $hasClientCoords = ($targetClient.PSObject.Properties.Name -contains 'siteLat') -and ($null -ne $targetClient.siteLat) -and ([string]$targetClient.siteLat -ne "")
+            if ($hasClientCoords) {
+                $cRad = if ($targetClient.siteRadiusMeters) { [int]$targetClient.siteRadiusMeters } else { $cfg.clientRadiusMeters }
+                $distMeters = Get-DistanceMeters $gpsLat $gpsLng ([double]$targetClient.siteLat) ([double]$targetClient.siteLng)
+                if ($distMeters -gt $cRad) {
+                    [void]$flags.Add("Outside Client Site Geofence (${distMeters}m > ${cRad}m)")
+                    $approvalStatus = "Pending Verification"
+                }
+            } else {
+                [void]$flags.Add("Client Location Not Registered (Unverified)")
+                $approvalStatus = "Pending Verification"
+            }
+        } elseif ($locType -eq "Other Authorized Location") {
+            [void]$flags.Add("Other Authorized Location")
+            $approvalStatus = "Pending Verification"
+        }
+    } else {
+        if ($verMethod -eq "GPS") {
+            [void]$flags.Add("GPS Unavailable")
+            $approvalStatus = "Pending Verification"
+        }
+    }
+
+    # Process live camera photo if provided (Camera-only always requires HR verification!)
+    $photoRef = ""; $photoHash = ""
+    if (-not [string]::IsNullOrWhiteSpace([string]$body.photoDataUrl)) {
+        if ($body.liveCameraCaptured -ne $true) {
+            return [PSCustomObject]@{ error="Gallery uploads are not allowed. Please capture a live camera photograph."; code=400 }
+        }
+        $pRes = Save-AttendancePhoto $dataDir $attId "in" ([string]$body.photoDataUrl) $db
+        $photoRef = $pRes.fileName
+        $photoHash = $pRes.photoHash
+        if ($pRes.reused) {
+            [void]$flags.Add("Possible Reused Photograph")
+            $approvalStatus = "Pending Verification"
+        }
+        if ($verMethod -eq "Camera") {
+            [void]$flags.Add("Camera-Only Verification (HR Review Required)")
+            $approvalStatus = "Pending Verification"
+        }
+    } elseif ($verMethod -eq "Camera") {
+        return [PSCustomObject]@{ error="A live camera photograph is required when Camera verification is selected."; code=400 }
+    }
+
+    if ($body.exceptionReason -and -not [string]::IsNullOrWhiteSpace([string]$body.exceptionReason)) {
+        [void]$flags.Add([string]$body.exceptionReason)
+        $approvalStatus = "Pending Verification"
+    }
+
+    $rec = [PSCustomObject]@{
+        attendanceId        = $attId
+        requestId           = $clientReqId
+        employeeId          = [string]$user.id
+        staffId             = if ($user.staffId) { [string]$user.staffId } else { [string]$user.username }
+        employeeName        = [string]$user.fullName
+        department          = if ($user.department) { [string]$user.department } else { "" }
+        designation         = if ($user.designation) { [string]$user.designation } else { [string]$user.role }
+        attendanceDate      = $now.pktDate
+        checkInTimeUtc      = $now.utcIso
+        checkInTimePkt      = $now.pktFull
+        checkInShortPkt     = $now.pktShort
+        checkOutTimeUtc     = ""
+        checkOutTimePkt     = ""
+        checkOutShortPkt    = ""
+        durationMinutes     = $null
+        durationDisplay     = ""
+        isBillableTimesheet = $false
+        workLocationType    = $locType
+        clientId            = $clientId
+        clientCode          = $clientCode
+        clientName          = $clientName
+        engagementId        = $engId
+        engagementTitle     = $engTitle
+        gpsLatitude         = $gpsLat
+        gpsLongitude        = $gpsLng
+        locationAccuracy    = $gpsAcc
+        distanceMeters      = $distMeters
+        checkOutLat         = $null
+        checkOutLng         = $null
+        checkOutAccuracy    = $null
+        verificationMethod  = $verMethod
+        photoReference      = $photoRef
+        checkInPhotoHash    = $photoHash
+        checkOutPhotoRef    = ""
+        checkOutPhotoHash   = ""
+        flags               = @($flags)
+        explanation         = $explanation
+        attendanceStatus    = $attendanceStatus
+        approvalStatus      = $approvalStatus
+        approvedBy          = if ($approvalStatus -eq "Approved") { "System (Verified Geofence)" } else { "" }
+        approvedAt          = if ($approvalStatus -eq "Approved") { $now.utcIso } else { "" }
+        hrRemarks           = ""
+        createdAt           = $now.utcIso
+        updatedAt           = $now.utcIso
+    }
+
+    [void]$records.Add($rec)
+    $db | Add-Member -NotePropertyName "attendanceRecords" -NotePropertyValue $records.ToArray() -Force
+    $db.updatedAt = $now.utcIso
+    Add-AuditLog $db $user "ATTENDANCE_CHECK_IN" "attendance" $attId "Check-in ($locType, $verMethod, status=$attendanceStatus, approval=$approvalStatus)"
+    return [PSCustomObject]@{ ok=$true; record=$rec }
+}
+
+function Invoke-AttendanceCheckOut($body, $db, $user, [string]$dataDir) {
+    $now = Get-PktNow
+    $records = @($db.attendanceRecords)
+    $open = @($records | Where-Object { $_.employeeId -eq $user.id -and [string]::IsNullOrWhiteSpace([string]$_.checkOutTimeUtc) } | Sort-Object checkInTimeUtc -Descending) | Select-Object -First 1
+    if ($null -eq $open) {
+        return [PSCustomObject]@{ error="No active Check-In session found to Check Out. Please Check In first."; code=400 }
+    }
+
+    $inUtc = [DateTime]::Parse($open.checkInTimeUtc).ToUniversalTime()
+    $outUtc = [DateTime]::Parse($now.utcIso).ToUniversalTime()
+    $mins = [int][Math]::Max(0, [Math]::Round(($outUtc - $inUtc).TotalMinutes))
+    $hrs = [int][Math]::Floor($mins / 60)
+    $remM = $mins % 60
+    $durDisp = "${hrs}h ${remM}m"
+
+    $open | Add-Member -NotePropertyName "checkOutTimeUtc"  -NotePropertyValue $now.utcIso -Force
+    $open | Add-Member -NotePropertyName "checkOutTimePkt"  -NotePropertyValue $now.pktFull -Force
+    $open | Add-Member -NotePropertyName "checkOutShortPkt" -NotePropertyValue $now.pktShort -Force
+    $open | Add-Member -NotePropertyName "durationMinutes"  -NotePropertyValue $mins -Force
+    $open | Add-Member -NotePropertyName "durationDisplay"  -NotePropertyValue $durDisp -Force
+
+    if ($null -ne $body.latitude -and $null -ne $body.longitude -and [string]$body.latitude -ne "") {
+        $open | Add-Member -NotePropertyName "checkOutLat" -NotePropertyValue ([double]$body.latitude) -Force
+        $open | Add-Member -NotePropertyName "checkOutLng" -NotePropertyValue ([double]$body.longitude) -Force
+        if ($null -ne $body.accuracy -and [string]$body.accuracy -ne "") {
+            $open | Add-Member -NotePropertyName "checkOutAccuracy" -NotePropertyValue ([Math]::Round([double]$body.accuracy, 1)) -Force
+        }
+    }
+    if (-not [string]::IsNullOrWhiteSpace([string]$body.photoDataUrl)) {
+        if ($body.liveCameraCaptured -ne $true) {
+            return [PSCustomObject]@{ error="Gallery uploads are not allowed. Please capture a live camera photograph."; code=400 }
+        }
+        $pRes = Save-AttendancePhoto $dataDir $open.attendanceId "out" ([string]$body.photoDataUrl) $db
+        $open | Add-Member -NotePropertyName "checkOutPhotoRef"  -NotePropertyValue $pRes.fileName -Force
+        $open | Add-Member -NotePropertyName "checkOutPhotoHash" -NotePropertyValue $pRes.photoHash -Force
+    }
+    if ($body.explanation -and -not [string]::IsNullOrWhiteSpace([string]$body.explanation)) {
+        $prevExp = [string]$open.explanation
+        $newExp = if ($prevExp) { "$prevExp | Check-Out: $($body.explanation)" } else { "Check-Out: $($body.explanation)" }
+        $open | Add-Member -NotePropertyName "explanation" -NotePropertyValue $newExp -Force
+    }
+    $open | Add-Member -NotePropertyName "updatedAt" -NotePropertyValue $now.utcIso -Force
+    $db.updatedAt = $now.utcIso
+    Add-AuditLog $db $user "ATTENDANCE_CHECK_OUT" "attendance" $open.attendanceId "Check-out ($durDisp, PKT=$($now.pktShort))"
+    return [PSCustomObject]@{ ok=$true; record=$open }
+}
+
+function Get-AttendanceSummary($db, [string]$dateStr) {
+    $now = Get-PktNow
+    $d = if ([string]::IsNullOrWhiteSpace($dateStr)) { $now.pktDate } else { $dateStr }
+    $activeUsers = @($db.users | Where-Object { $_.active -ne $false -and $_.deleted -ne $true })
+    $dayRecs = @($db.attendanceRecords | Where-Object { $_.attendanceDate -eq $d })
+    $presentEmpIds = @($dayRecs | Select-Object -ExpandProperty employeeId -Unique)
+
+    return [PSCustomObject]@{
+        date                = $d
+        totalStaff          = $activeUsers.Count
+        presentEmployees    = $presentEmpIds.Count
+        absentEmployees     = [Math]::Max(0, $activeUsers.Count - $presentEmpIds.Count)
+        lateArrivals        = @($dayRecs | Where-Object { $_.attendanceStatus -eq "Late" }).Count
+        officeAttendance    = @($dayRecs | Where-Object { $_.workLocationType -eq "TFCO Office" }).Count
+        clientSiteAttendance= @($dayRecs | Where-Object { $_.workLocationType -eq "Client Site" }).Count
+        pendingVerification = @($dayRecs | Where-Object { $_.approvalStatus -eq "Pending Verification" }).Count
+        missingCheckOuts    = @($dayRecs | Where-Object { [string]::IsNullOrWhiteSpace([string]$_.checkOutTimeUtc) }).Count
+    }
+}

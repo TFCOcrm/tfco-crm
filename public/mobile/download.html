@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Install TFCO Mobile — Tanveer Faisal &amp; Co.</title>
+  <link rel="stylesheet" href="/mobile/mobile.css">
+</head>
+<body>
+  <div class="m-app">
+    <div class="m-top">
+      <div class="m-brand">
+        <img src="/logo.png" alt="TFCO">
+        <div><h1>TFCO Mobile</h1><small>Official TFCO App Download Portal</small></div>
+      </div>
+    </div>
+    <div class="m-body" id="dlBody">
+      <div class="m-card"><div class="m-meta">Loading release details...</div></div>
+    </div>
+  </div>
+  <script>
+    (async function () {
+      const ua = navigator.userAgent || '';
+      const isAndroid = /Android/i.test(ua);
+      const isIos = /iPhone|iPad|iPod/i.test(ua);
+      const box = document.getElementById('dlBody');
+      try {
+        const res = await fetch('/api/mobile/public-info');
+        const info = await res.json();
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+        box.innerHTML = `
+          <div class="m-card">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <h2 style="margin:0">${esc(info.appName)}</h2>
+              <span class="m-pill blue">v${esc(info.version)}</span>
+            </div>
+            <p class="m-meta" style="margin:6px 0 12px">${esc(info.tagline)} · Released ${esc(info.releaseDate)}</p>
+            <a href="/mobile/" class="m-btn primary" style="text-decoration:none;margin-bottom:10px">Open &amp; Install TFCO Mobile (Android &amp; iPhone)</a>
+            ${isAndroid ? `<div class="m-banner good"><b>Android Detected:</b> Open TFCO Mobile above in Chrome, then tap <b>Install App</b> (or ⋮ Menu → Add to Home screen).</div>` : ''}
+            ${isIos ? `<div class="m-banner good"><b>iPhone / iPad Detected:</b> Open TFCO Mobile above in Safari, tap the <b>Share</b> icon, then choose <b>Add to Home Screen</b>.</div>` : ''}
+          </div>
+          <div class="m-card">
+            <h3>Native Store Packages</h3>
+            <div class="m-row">
+              <span><b>Android Package (APK / Play)</b></span>
+              ${info.androidDownloadUrl ? `<a class="m-btn small primary" href="${esc(info.androidDownloadUrl)}" style="text-decoration:none">Download</a>` : `<span class="m-pill warn">Coming Soon (Use PWA Above)</span>`}
+            </div>
+            <div class="m-row">
+              <span><b>iPhone (App Store)</b></span>
+              ${info.iphoneDownloadUrl ? `<a class="m-btn small primary" href="${esc(info.iphoneDownloadUrl)}" style="text-decoration:none">Download</a>` : `<span class="m-pill warn">Coming Soon (Use Safari Home Screen)</span>`}
+            </div>
+          </div>
+          <div class="m-card">
+            <h3>Installation Instructions</h3>
+            <p class="m-meta" style="line-height:1.5;margin:4px 0">${esc(info.installInstructions)}</p>
+            <h3 style="margin-top:12px">Support</h3>
+            <p class="m-meta" style="line-height:1.5;margin:4px 0">${esc(info.supportInfo)}</p>
+          </div>
+        `;
+      } catch (e) {
+        box.innerHTML = `<div class="m-card"><div class="m-banner err">Unable to load app details. <a href="/mobile/">Open TFCO Mobile directly</a>.</div></div>`;
+      }
+    })();
+  </script>
+</body>
+</html>

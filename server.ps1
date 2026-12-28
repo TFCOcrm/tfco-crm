@@ -36,6 +36,8 @@ $AiGuidedFlowPath = Join-Path $RootDir "engine\tfco_guided_flow.ps1"
 if (Test-Path $AiGuidedFlowPath) { . $AiGuidedFlowPath }
 $AiRagProviderPath = Join-Path $RootDir "engine\tfco_rag_provider.ps1"
 if (Test-Path $AiRagProviderPath) { . $AiRagProviderPath }
+$MobileAttEnginePath = Join-Path $RootDir "engine\mobile_attendance_engine.ps1"
+if (Test-Path $MobileAttEnginePath) { . $MobileAttEnginePath }
 
 # --- Crypto Helpers (SHA-256 salted password hashing) ---
 function New-Salt {
@@ -537,10 +539,14 @@ function Get-MimeType([string]$Ext) {
         ".html" { return "text/html; charset=utf-8" }
         ".css"  { return "text/css; charset=utf-8" }
         ".js"   { return "application/javascript; charset=utf-8" }
-        ".json" { return "application/json; charset=utf-8" }
-        ".svg"  { return "image/svg+xml" }
-        ".png"  { return "image/png" }
-        ".ico"  { return "image/x-icon" }
+        ".json"        { return "application/json; charset=utf-8" }
+        ".webmanifest" { return "application/manifest+json; charset=utf-8" }
+        ".svg"         { return "image/svg+xml" }
+        ".png"         { return "image/png" }
+        ".jpg"         { return "image/jpeg" }
+        ".jpeg"        { return "image/jpeg" }
+        ".webp"        { return "image/webp" }
+        ".ico"         { return "image/x-icon" }
         default { return "application/octet-stream" }
     }
 }
@@ -594,6 +600,30 @@ try {
                     }
                 } | ConvertTo-Json -Depth 5
                 Send-Json $Res 200 $payload
+                continue
+            }
+
+            # --- Public Mobile App Download Portal Metadata (No sensitive data) ---
+            if ($Path -eq "/api/mobile/public-info" -and $Method -eq "GET") {
+                $dbPub = Read-Db
+                $mcfg = Get-MobileConfig $dbPub
+                $pubOut = [PSCustomObject]@{
+                    appName             = $mcfg.appName
+                    tagline             = $mcfg.tagline
+                    version             = $mcfg.version
+                    releaseDate         = $mcfg.releaseDate
+                    serviceEnabled      = $mcfg.serviceEnabled
+                    pwaUrl              = $mcfg.pwaUrl
+                    downloadPageUrl     = $mcfg.downloadPageUrl
+                    androidDownloadUrl  = $mcfg.androidDownloadUrl
+                    iphoneDownloadUrl   = $mcfg.iphoneDownloadUrl
+                    androidStatus       = $mcfg.androidStatus
+                    iphoneStatus        = $mcfg.iphoneStatus
+                    installInstructions = $mcfg.installInstructions
+                    supportInfo         = $mcfg.supportInfo
+                    releaseHistory      = $mcfg.releaseHistory
+                }
+                Send-Json $Res 200 ($pubOut | ConvertTo-Json -Depth 6)
                 continue
             }
 
@@ -4010,12 +4040,216 @@ try {
                     continue
                 }
 
+                # --- TFCO MOBILE v1.0 & ATTENDANCE APIs (Single Shared Backend) ---
+                if ($Path -eq "/api/mobile/bootstrap" -and $Method -eq "GET") {
+                    $now = Get-PktNow
+                    $mcfg = Get-MobileConfig $db
+                    $perm = Get-UserAiScope $user
+                    $todayRec = @($db.attendanceRecords | Where-Object { $_.employeeId -eq $user.id -and $_.attendanceDate -eq $now.pktDate } | Sort-Object checkInTimeUtc -Descending) | Select-Object -First 1
+                    $openRec  = @($db.attendanceRecords | Where-Object { $_.employeeId -eq $user.id -and [string]::IsNullOrWhiteSpace([string]$_.checkOutTimeUtc) } | Sort-Object checkInTimeUtc -Descending) | Select-Object -First 1
+                    $myRecent = @($db.attendanceRecords | Where-Object { $_.employeeId -eq $user.id } | Sort-Object checkInTimeUtc -Descending | Select-Object -First 15)
+                    # Only authorized clients for Client Site selector!
+                    $authClients = @($db.clients | Where-Object {
+                        $perm.canAllClients -or ($_.assignedEmployee -eq $user.id) -or ($_.assignedEmployee -eq $user.fullName) -or ($_.manager -eq $user.fullName)
+                    } | ForEach-Object {
+                        $hasSite = ($_.PSObject.Properties.Name -contains 'siteLat') -and ($null -ne $_.siteLat) -and ([string]$_.siteLat -ne "")
+                        [PSCustomObject]@{ id=$_.id; code=$(if ($_.code) { $_.code } else { $_.id }); name=$_.name; hasSiteCoords=$hasSite }
+                    })
+                    $authClientIds = @($authClients | Select-Object -ExpandProperty id)
+                    $authEngs = @($db.engagements | Where-Object { $authClientIds -contains $_.clientId } | ForEach-Object {
+                        [PSCustomObject]@{ id=$_.id; clientId=$_.clientId; serviceType=$_.serviceType; status=$_.status }
+                    })
+                    $boot = [PSCustomObject]@{
+                        serverPktDate   = $now.pktDate
+                        serverPktTime   = $now.pktShort
+                        serverPktFull   = $now.pktFull
+                        employee        = [PSCustomObject]@{
+                            id          = $user.id
+                            staffId     = if ($user.staffId) { $user.staffId } else { $user.username }
+                            fullName    = $user.fullName
+                            department  = if ($user.department) { $user.department } else { "" }
+                            designation = if ($user.designation) { $user.designation } else { $user.role }
+                            role        = $user.role
+                        }
+                        appVersion      = $mcfg.version
+                        serviceEnabled  = $mcfg.serviceEnabled
+                        officeName      = $mcfg.officeName
+                        officeConfigured= ($null -ne $mcfg.officeLat -and $null -ne $mcfg.officeLng)
+                        officeRadius    = $mcfg.officeRadiusMeters
+                        activeSession   = $openRec
+                        todayAttendance = $todayRec
+                        recentHistory   = $myRecent
+                        clients         = $authClients
+                        engagements     = $authEngs
+                        modules         = @(
+                            [PSCustomObject]@{ id="attendance"; name="Attendance"; status="Active" },
+                            [PSCustomObject]@{ id="leave"; name="Leave Management"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="tasks"; name="My Tasks"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="planner"; name="Planner"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="timesheets"; name="Timesheets"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="visits"; name="Client Visits"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="audit"; name="Audit Fieldwork"; status="Coming Soon" },
+                            [PSCustomObject]@{ id="aibot"; name="TFCO AI Assistant"; status="Coming Soon" }
+                        )
+                    }
+                    Send-Json $Res 200 ($boot | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -eq "/api/mobile/config" -and $Method -eq "GET") {
+                    $mcfg = Get-MobileConfig $db
+                    $out = [PSCustomObject]@{
+                        config   = $mcfg
+                        canAdmin = ($user.role -in @("Administrator","HR Officer"))
+                        status   = if ($mcfg.serviceEnabled) { "Online" } else { "Paused" }
+                    }
+                    Send-Json $Res 200 ($out | ConvertTo-Json -Depth 8)
+                    continue
+                }
+
+                if ($Path -eq "/api/mobile/config" -and $Method -eq "POST") {
+                    if ($user.role -notin @("Administrator","HR Officer")) {
+                        Send-Json $Res 403 '{"error":"Only Administrator or HR Officer can update Mobile App & Office Geofence settings."}'; continue
+                    }
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $mcfg = Get-MobileConfig $db
+                    $now = Get-PktNow
+                    $hist = New-Object System.Collections.ArrayList
+                    foreach ($h in @($mcfg.releaseHistory)) { [void]$hist.Add($h) }
+                    if ($body.version -and [string]$body.version -ne $mcfg.version) {
+                        [void]$hist.Add([PSCustomObject]@{ version=([string]$body.version).Trim(); date=$now.pktDate; notes=$(if ($body.releaseNotes) { [string]$body.releaseNotes } else { "Updated mobile release" }) })
+                    }
+                    $newMcfg = [PSCustomObject]@{
+                        version             = if ($body.version) { ([string]$body.version).Trim() } else { $mcfg.version }
+                        releaseDate         = if ($body.releaseDate) { ([string]$body.releaseDate).Trim() } else { $mcfg.releaseDate }
+                        serviceEnabled      = if ($null -ne $body.serviceEnabled) { [bool]$body.serviceEnabled } else { $mcfg.serviceEnabled }
+                        pwaUrl              = if ($body.pwaUrl) { ([string]$body.pwaUrl).Trim() } else { $mcfg.pwaUrl }
+                        downloadPageUrl     = if ($body.downloadPageUrl) { ([string]$body.downloadPageUrl).Trim() } else { $mcfg.downloadPageUrl }
+                        androidDownloadUrl  = if ($null -ne $body.androidDownloadUrl) { ([string]$body.androidDownloadUrl).Trim() } else { $mcfg.androidDownloadUrl }
+                        iphoneDownloadUrl   = if ($null -ne $body.iphoneDownloadUrl) { ([string]$body.iphoneDownloadUrl).Trim() } else { $mcfg.iphoneDownloadUrl }
+                        installInstructions = if ($null -ne $body.installInstructions) { ([string]$body.installInstructions).Trim() } else { $mcfg.installInstructions }
+                        supportInfo         = if ($null -ne $body.supportInfo) { ([string]$body.supportInfo).Trim() } else { $mcfg.supportInfo }
+                        officeName          = if ($body.officeName) { ([string]$body.officeName).Trim() } else { $mcfg.officeName }
+                        officeLat           = if ($null -ne $body.officeLat -and [string]$body.officeLat -ne "") { [double]$body.officeLat } else { $mcfg.officeLat }
+                        officeLng           = if ($null -ne $body.officeLng -and [string]$body.officeLng -ne "") { [double]$body.officeLng } else { $mcfg.officeLng }
+                        officeRadiusMeters  = if ($body.officeRadiusMeters) { [int]$body.officeRadiusMeters } else { $mcfg.officeRadiusMeters }
+                        clientRadiusMeters  = if ($body.clientRadiusMeters) { [int]$body.clientRadiusMeters } else { $mcfg.clientRadiusMeters }
+                        maxAccuracyMeters   = if ($body.maxAccuracyMeters) { [int]$body.maxAccuracyMeters } else { $mcfg.maxAccuracyMeters }
+                        lateAfterTime       = if ($body.lateAfterTime) { ([string]$body.lateAfterTime).Trim() } else { $mcfg.lateAfterTime }
+                        photoRetentionDays  = if ($body.photoRetentionDays) { [int]$body.photoRetentionDays } else { $mcfg.photoRetentionDays }
+                        releaseHistory      = $hist.ToArray()
+                        updatedAt           = $now.utcIso
+                        updatedBy           = $user.fullName
+                    }
+                    $db | Add-Member -NotePropertyName "mobileConfig" -NotePropertyValue $newMcfg -Force
+                    Add-AuditLog $db $user "MOBILE_CONFIG_UPDATED" "mobileConfig" $newMcfg.version "Updated TFCO Mobile config (v$($newMcfg.version), officeLat=$($newMcfg.officeLat), radius=$($newMcfg.officeRadiusMeters)m)"
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; config=$newMcfg } -Depth 8)
+                    continue
+                }
+
+                if ($Path -eq "/api/attendance/check-in" -and $Method -eq "POST") {
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $attRes = Invoke-AttendanceCheckIn $body $db $user $DataDir
+                    if ($attRes.error) {
+                        $sc = if ($attRes.code) { [int]$attRes.code } else { 400 }
+                        Send-Json $Res $sc (ConvertTo-Json @{ error=$attRes.error; existing=$attRes.existing } -Depth 8)
+                        continue
+                    }
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 ($attRes | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -eq "/api/attendance/check-out" -and $Method -eq "POST") {
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $attRes = Invoke-AttendanceCheckOut $body $db $user $DataDir
+                    if ($attRes.error) {
+                        $sc = if ($attRes.code) { [int]$attRes.code } else { 400 }
+                        Send-Json $Res $sc (ConvertTo-Json @{ error=$attRes.error } -Depth 6)
+                        continue
+                    }
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 ($attRes | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -eq "/api/attendance/summary" -and $Method -eq "GET") {
+                    if (-not (Test-CanViewAllAttendance $user)) { Send-Json $Res 403 '{"error":"Permission denied: HR attendance summary is restricted to HR Officer, Partner, Executive Director, and Administrator."}'; continue }
+                    $d = [string]$Req.QueryString["date"]
+                    $sum = Get-AttendanceSummary $db $d
+                    Send-Json $Res 200 ($sum | ConvertTo-Json -Depth 6)
+                    continue
+                }
+
+                if ($Path -eq "/api/attendance/records" -and $Method -eq "GET") {
+                    $canAll = Test-CanViewAllAttendance $user
+                    $recs = @($db.attendanceRecords)
+                    if (-not $canAll) { $recs = @($recs | Where-Object { $_.employeeId -eq $user.id }) }
+                    $fDate = [string]$Req.QueryString["date"]
+                    $fEmp  = [string]$Req.QueryString["employeeId"]
+                    $fDept = [string]$Req.QueryString["department"]
+                    $fLoc  = [string]$Req.QueryString["location"]
+                    $fStat = [string]$Req.QueryString["status"]
+                    $fAppr = [string]$Req.QueryString["approval"]
+                    if ($fDate) { $recs = @($recs | Where-Object { $_.attendanceDate -eq $fDate }) }
+                    if ($fEmp -and $canAll) { $recs = @($recs | Where-Object { $_.employeeId -eq $fEmp }) }
+                    if ($fDept) { $recs = @($recs | Where-Object { $_.department -eq $fDept }) }
+                    if ($fLoc)  { $recs = @($recs | Where-Object { $_.workLocationType -eq $fLoc }) }
+                    if ($fStat) { $recs = @($recs | Where-Object { $_.attendanceStatus -eq $fStat }) }
+                    if ($fAppr) { $recs = @($recs | Where-Object { $_.approvalStatus -eq $fAppr }) }
+                    $recs = @($recs | Sort-Object checkInTimeUtc -Descending)
+                    Send-Json $Res 200 (ConvertTo-Json @{ canReview=(Test-CanReviewAttendance $user); canViewAll=$canAll; count=$recs.Count; records=$recs } -Depth 10)
+                    continue
+                }
+
+                if ($Path -match '^/api/attendance/([^/]+)/review$' -and $Method -eq "POST") {
+                    if (-not (Test-CanReviewAttendance $user)) {
+                        Send-Json $Res 403 '{"error":"Only the HR Officer or Administrator may approve or reject attendance exceptions."}'; continue
+                    }
+                    $aid = [Uri]::UnescapeDataString($Matches[1])
+                    $rec = @($db.attendanceRecords | Where-Object { $_.attendanceId -eq $aid }) | Select-Object -First 1
+                    if ($null -eq $rec) { Send-Json $Res 404 '{"error":"Attendance record not found."}'; continue }
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $dec = if ($body.decision -in @("Approved","Rejected","Pending Verification")) { [string]$body.decision } else { "Approved" }
+                    $now = Get-PktNow
+                    $rec | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue $dec -Force
+                    $rec | Add-Member -NotePropertyName "approvedBy"     -NotePropertyValue $user.fullName -Force
+                    $rec | Add-Member -NotePropertyName "approvedAt"     -NotePropertyValue $now.utcIso -Force
+                    if ($null -ne $body.remarks) { $rec | Add-Member -NotePropertyName "hrRemarks" -NotePropertyValue ([string]$body.remarks).Trim() -Force }
+                    if ($dec -eq "Rejected") { $rec | Add-Member -NotePropertyName "attendanceStatus" -NotePropertyValue "Rejected" -Force }
+                    $rec | Add-Member -NotePropertyName "updatedAt" -NotePropertyValue $now.utcIso -Force
+                    Add-AuditLog $db $user "ATTENDANCE_REVIEWED" "attendance" $aid "HR review $dec for $($rec.employeeName): $($rec.hrRemarks)"
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; record=$rec } -Depth 10)
+                    continue
+                }
+
+                if ($Path -match '^/api/attendance/photo/([^/]+)$' -and $Method -eq "GET") {
+                    $fname = [System.IO.Path]::GetFileName([Uri]::UnescapeDataString($Matches[1]))
+                    $rec = @($db.attendanceRecords | Where-Object { $_.photoReference -eq $fname -or $_.checkOutPhotoRef -eq $fname }) | Select-Object -First 1
+                    if ($null -eq $rec) { Send-Json $Res 404 '{"error":"Photo record not found."}'; continue }
+                    if (-not (Test-CanViewAllAttendance $user) -and $rec.employeeId -ne $user.id) {
+                        Send-Json $Res 403 '{"error":"Permission denied to view this attendance photograph."}'; continue
+                    }
+                    $pPath = Join-Path (Join-Path $DataDir "attendance_photos") $fname
+                    if (-not (Test-Path $pPath -PathType Leaf)) { Send-Json $Res 404 '{"error":"Photo file not found."}'; continue }
+                    $bytes = [System.IO.File]::ReadAllBytes($pPath)
+                    Send-Response $Res 200 "image/jpeg" $bytes
+                    continue
+                }
+
                 Send-Json $Res 404 '{"error":"Unknown API route"}'
                 continue
             }
 
-            # --- Static File Serving ---
-            $relPath = if ($Path -eq "/" -or [string]::IsNullOrWhiteSpace($Path)) { "index.html" } else { $Path.TrimStart("/") -replace "/", "\" }
+            # --- Static File Serving (Cross-Platform Windows + Linux + /mobile PWA routes) ---
+            $cleanPath = if ($Path -eq "/" -or [string]::IsNullOrWhiteSpace($Path)) { "index.html" }
+                         elseif ($Path -eq "/mobile" -or $Path -eq "/mobile/") { "mobile/index.html" }
+                         elseif ($Path -eq "/mobile/download" -or $Path -eq "/mobile/download/") { "mobile/download.html" }
+                         else { $Path.TrimStart("/") }
+            $sep = [System.IO.Path]::DirectorySeparatorChar
+            $relPath = $cleanPath -replace "[/\\]", $sep
             $fullPath = [System.IO.Path]::GetFullPath((Join-Path $PublicDir $relPath))
             $publicRootFull = [System.IO.Path]::GetFullPath($PublicDir)
 

@@ -1560,7 +1560,7 @@ window.TFCO = (function () {
     aitrain: ['AI Training'],
     task: ['Planner', 'Tasks'], cal: ['Planner', 'Calendar'], plan: ['Planner', 'Planning'],
     quot: ['Finance', 'Quotations'], inv: ['Finance', 'Invoices'], rec: ['Finance', 'Receipts'], recon: ['Finance', 'Bank Recon'],
-    staff: ['Staff & HR'], rep: ['Reports'], alr: ['Alerts'], users: ['Users & Logs'], set: ['Settings & Data']
+    staff: ['Staff & HR', 'Staff & Leave'], hratt: ['Staff & HR', 'Attendance'], rep: ['Reports'], alr: ['Alerts'], users: ['Users & Logs'], set: ['Settings & Data', 'Firm & Data Settings'], mobapp: ['Settings & Data', 'Mobile App']
   };
 
   function closeAllNavDropdowns() {
@@ -1602,7 +1602,7 @@ window.TFCO = (function () {
       const parts = TAB_BREADCRUMBS[tab] || [tab];
       bc.innerHTML = `<span class="bc-home">TFCO CRM</span>` + parts.map((p, i) => `<span class="bc-sep">›</span><span class="${i === parts.length - 1 ? 'bc-cur' : 'bc-parent'}">${esc(p)}</span>`).join('');
     }
-    ['dash','check','aicomp','taxcomp','corpcomp','aitrain','import','eng','quot','task','cal','plan','staff','inv','rec','recon','ref','rep','alr','users','set'].forEach(t => {
+    ['dash','check','aicomp','taxcomp','corpcomp','aitrain','import','eng','quot','task','cal','plan','staff','hratt','inv','rec','recon','ref','rep','alr','users','set','mobapp'].forEach(t => {
       const el = document.getElementById(`v-${t}`);
       if (el) el.hidden = (t !== tab);
     });
@@ -1619,6 +1619,7 @@ window.TFCO = (function () {
     if (window.TFCO_CORP) window.TFCO_CORP.renderTab(tab);
     if (window.TFCO_AIBOT) window.TFCO_AIBOT.renderTab(tab);
     if (window.TFCO_PLANNER) window.TFCO_PLANNER.renderTab(tab);
+    if (window.TFCO_MOBILE_CRM) window.TFCO_MOBILE_CRM.renderTab(tab);
   }
 
   // --- Bootstrap Auth & Listeners ---

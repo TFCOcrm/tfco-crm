@@ -111,7 +111,13 @@
         </div>
       </div>
       <!-- 9. Staff & HR -->
-      <button type="button" role="tab" data-act="go" data-arg="staff" aria-selected="false">Staff &amp; HR</button>
+      <div class="nav-group" data-group="staffhr">
+        <button type="button" class="nav-parent" data-nav-toggle="staffhr" aria-expanded="false">Staff &amp; HR <span class="caret">▾</span></button>
+        <div class="nav-menu">
+          <button type="button" role="tab" data-act="go" data-arg="staff" data-group-parent="staffhr" aria-selected="false">Staff &amp; Leave</button>
+          <button type="button" role="tab" data-act="go" data-arg="hratt" data-group-parent="staffhr" aria-selected="false">Attendance</button>
+        </div>
+      </div>
       <!-- 10. Reports -->
       <button type="button" role="tab" data-act="go" data-arg="rep" data-perm="reports" aria-selected="false">Reports</button>
       <!-- 11. Alerts -->
@@ -119,7 +125,13 @@
       <!-- 12. Users & Logs -->
       <button type="button" role="tab" data-act="go" data-arg="users" data-perm="users" aria-selected="false">Users &amp; Logs</button>
       <!-- 13. Settings & Data -->
-      <button type="button" role="tab" data-act="go" data-arg="set" data-perm="settings" aria-selected="false">Settings &amp; Data</button>
+      <div class="nav-group" data-group="settingsdata">
+        <button type="button" class="nav-parent" data-nav-toggle="settingsdata" aria-expanded="false">Settings &amp; Data <span class="caret">▾</span></button>
+        <div class="nav-menu">
+          <button type="button" role="tab" data-act="go" data-arg="set" data-perm="settings" data-group-parent="settingsdata" aria-selected="false">Firm &amp; Data Settings</button>
+          <button type="button" role="tab" data-act="go" data-arg="mobapp" data-group-parent="settingsdata" aria-selected="false">Mobile App</button>
+        </div>
+      </div>
     </nav>
     <div id="breadcrumbBar" class="breadcrumb-bar" aria-label="Breadcrumb"></div>
 
@@ -320,6 +332,16 @@
       <div class="panel" id="settings"></div>
     </section>
 
+    <!-- Submenu: Staff & HR -> Attendance -->
+    <section id="v-hratt" hidden>
+      <div class="panel" id="hrAttendanceView"></div>
+    </section>
+
+    <!-- Submenu: Settings & Data -> Mobile App -->
+    <section id="v-mobapp" hidden>
+      <div class="panel" id="mobileAppPortalView"></div>
+    </section>
+
     <p class="foot">Compliance dates follow configurable FBR and SECP rules and move back to the previous working day when they fall on a weekend. Confirm them against current notifications before relying on them.</p>
   </div>
 
@@ -339,5 +361,6 @@
   <script src="tfco_ai_bot.js"></script>
   <script src="client_info_manager.js"></script>
   <script src="planner_unified.js"></script>
+  <script src="mobile_hr_admin.js"></script>
 </body>
 </html>

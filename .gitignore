@@ -6,6 +6,7 @@ data/ai_secrets.enc.json
 data/.tfco_master.key
 data/backups/
 data/uploads/
+data/attendance_photos/
 deploy_oracle/*.key
 deploy_oracle/*.pem
 cloudflared.exe
