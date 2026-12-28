@@ -111,12 +111,12 @@ window.TFCO_MOBILE_CRM = (function () {
       </div>
     `;
 
-    // Render live QR code using existing qrcode.js
+    // Render live QR code using existing qrcode.js (window.TFCO_QR.toSvg)
     const qrBox = document.getElementById('tfcoMobileQrBox');
-    if (qrBox && window.QRCode) {
-      qrBox.innerHTML = '';
-      try { new window.QRCode(qrBox, { text: dlUrl, width: 170, height: 170, correctLevel: window.QRCode.CorrectLevel.M }); }
-      catch { qrBox.textContent = dlUrl; }
+    if (qrBox && window.TFCO_QR && typeof window.TFCO_QR.toSvg === 'function') {
+      qrBox.innerHTML = window.TFCO_QR.toSvg(dlUrl, 180);
+    } else if (qrBox) {
+      qrBox.textContent = dlUrl;
     }
 
     const gpsBtn = document.getElementById('mcUseGpsBtn');

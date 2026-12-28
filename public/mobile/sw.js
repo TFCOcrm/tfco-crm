@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tfco-mobile-v1.0.0';
+const CACHE_NAME = 'tfco-mobile-v1.0.1';
 const SHELL = ['/mobile/', '/mobile/index.html', '/mobile/mobile.css', '/mobile/mobile.js', '/mobile/manifest.json', '/logo.png'];
 
 self.addEventListener('install', (e) => {

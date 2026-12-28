@@ -473,11 +473,14 @@
     if (lf) {
       lf.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const uVal = (document.getElementById('mlUser').value || '').trim();
+        const pVal = document.getElementById('mlPass').value || '';
+        if (!uVal || !pVal) { app.msg = { type: 'warn', text: 'Please enter both username and password.' }; render(); return; }
         app.busy = true; app.msg = null; render();
         try {
           const r = await api('/api/auth/login', {
             method: 'POST',
-            body: JSON.stringify({ username: document.getElementById('mlUser').value.trim(), password: document.getElementById('mlPass').value })
+            body: JSON.stringify({ username: uVal, password: pVal })
           });
           app.token = r.token;
           localStorage.setItem(TOKEN_KEY, r.token);
@@ -487,6 +490,8 @@
           app.busy = false;
           app.msg = { type: 'err', text: err.message };
           render();
+          const uEl = document.getElementById('mlUser');
+          if (uEl) uEl.value = uVal;
         }
       });
     }
