@@ -1,0 +1,15 @@
+# TFCO CRM — Protect live data & secrets from Git code pushes!
+# Pushing CRM code updates between the 2 Admins will NEVER overwrite live client data.
+data/database.json
+data/database.*.bak
+data/ai_secrets.enc.json
+data/.tfco_master.key
+data/backups/
+data/uploads/
+deploy_oracle/*.key
+deploy_oracle/*.pem
+cloudflared.exe
+*.log
+*.tmp
+.DS_Store
+Thumbs.db

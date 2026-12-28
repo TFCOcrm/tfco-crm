@@ -1,0 +1,3201 @@
+{
+    "generatedAt":  "2026-12-25T09:49:01Z",
+    "readOnlyAudit":  true,
+    "recordsModified":  0,
+    "summary":  {
+                    "totalClients":  168,
+                    "missingCuin":  168,
+                    "missingUbo":  168,
+                    "sizePending":  168
+                },
+    "missingCounts":  {
+                          "CUIN / Incorporation No":  168,
+                          "Incorporation Date":  154,
+                          "Registered Office":  168,
+                          "Paid-Up Capital":  168,
+                          "Directors / CEO / Auditor":  168,
+                          "Beneficial Owners (UBO)":  168,
+                          "Last AGM Date":  168,
+                          "Size Class Pending":  168
+                      },
+    "clientGaps":  [
+                       {
+                           "clientId":  "abc-qtmh",
+                           "clientName":  "ABC",
+                           "clientStatus":  "(Blank)",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3eluxx",
+                           "clientName":  "1 World Marketplace (Can And Us)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e95a0",
+                           "clientName":  "3Skies Hospitality (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ekftz",
+                           "clientName":  "Aamazy Habitation Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3egfb0",
+                           "clientName":  "Advance Medical Devices Llp",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e96cn",
+                           "clientName":  "Airway Freight (Zulfiqar)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e3zje",
+                           "clientName":  "Al Zakria Haram International Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e6g5w",
+                           "clientName":  "Al-Pet Services",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ey7fu",
+                           "clientName":  "Alpha Think Tank",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3exhzu",
+                           "clientName":  "Alsyed Minerals (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e3f9f",
+                           "clientName":  "Al-Zohra Travels And Tours (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e4bf4",
+                           "clientName":  "Apple Car Center",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3eds5x",
+                           "clientName":  "Asdaq - Bank Islami (Special Purpose Audit Clients)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e0p59",
+                           "clientName":  "Association For Better Pakistan",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e033b",
+                           "clientName":  "Atlas Food (Pvt) Ltd (Maman)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3exk60",
+                           "clientName":  "Awais Ahmad (M/S Awais Brothers)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3etfnm",
+                           "clientName":  "AZCO CONSTRUCTION",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3exqwq",
+                           "clientName":  "AZCO PIPE INDUSTRIES",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3ec3p6",
+                           "clientName":  "Azta Solutions (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3esahz",
+                           "clientName":  "B \u0026 B Pharmacy Llp",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3efxl7",
+                           "clientName":  "Baluchistan Rural Support Programme (Brsp) Staff Provident Fund",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3elofq",
+                           "clientName":  "Biogen Life Sciences",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3efmhc",
+                           "clientName":  "Biogen Pharma",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3engcy",
+                           "clientName":  "BIOSYNC WELLNESS (PRITVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3emwix",
+                           "clientName":  "Bizz Supports",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e7jul",
+                           "clientName":  "Blue Wave Jet Ski Rental Llc",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ect2d",
+                           "clientName":  "C2O(Smc-Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ecar4",
+                           "clientName":  "Cabcall Taxis Pvt Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e7wyl",
+                           "clientName":  "Cadson College",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e1yf7",
+                           "clientName":  "Cadson Society",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ejwfr",
+                           "clientName":  "Center For Peace And Development (Cpd) Balochistan",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e1kms",
+                           "clientName":  "Clinxcess Hc Consulting (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3eh1m0",
+                           "clientName":  "Codora (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e8b2j",
+                           "clientName":  "Colours Of Pakistan",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3efp7w",
+                           "clientName":  "Cut And Stich (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3esdgn",
+                           "clientName":  "Digital Singular Education System (Dses)",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3epicl",
+                           "clientName":  "District 6",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ey9qi",
+                           "clientName":  "Dr Rizwan Arshad",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ee1mi",
+                           "clientName":  "Dragon Mega Store (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3e5sgo",
+                           "clientName":  "Eastren Technique Private Lmited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3eirgn",
+                           "clientName":  "Eleventra (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3epub0",
+                           "clientName":  "Elite Services",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3efl2j",
+                           "clientName":  "Envoy Facilitation Services (Pvt) Ltd",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3efqdr",
+                           "clientName":  "Estanara Trust For Social Change",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fzdvp",
+                           "clientName":  "Faisal Gulzar - Giga Contractor",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fhk63",
+                           "clientName":  "Falah Property Solutions Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f7p0k",
+                           "clientName":  "Farid Business Park (Smc-Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f2ztv",
+                           "clientName":  "Farid Steel Casting (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3faksd",
+                           "clientName":  "Faris International Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f40bk",
+                           "clientName":  "Finura College Smc Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f3dr9",
+                           "clientName":  "Flytrip Travels",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f4thw",
+                           "clientName":  "Giga Contractors - Ismail",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fx97b",
+                           "clientName":  "Giga Earth Smc Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fv7q5",
+                           "clientName":  "Giga Group Islamabad (Private) Limited",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3febye",
+                           "clientName":  "Glc International",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fel4p",
+                           "clientName":  "Global Response \u0026 Services (Pvt.) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3foffs",
+                           "clientName":  "Gms Marketing (Global Marketing Services)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fn9fi",
+                           "clientName":  "Green Oaks Trading (Ksa)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fa0si",
+                           "clientName":  "Hamza Baig Welfare Society",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fxzu5",
+                           "clientName":  "Hashim Welfare Association",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fleca",
+                           "clientName":  "Hayat Care Foundation",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fkrdq",
+                           "clientName":  "Hearing Care Services (Hcs)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fe4gb",
+                           "clientName":  "Hoam Facility Management (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3frzup",
+                           "clientName":  "Hotel Crown Plaza Islamabad (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fdd30",
+                           "clientName":  "Hs Health Services (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fa19s",
+                           "clientName":  "I Track (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f5379",
+                           "clientName":  "Ikram Ullah - Giga Contractors",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fq5jo",
+                           "clientName":  "International Healthcare Ventures (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fj23u",
+                           "clientName":  "Islamabad Center For Education And Peace",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fg9gd",
+                           "clientName":  "Islamabad Solar House",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f7d90",
+                           "clientName":  "Joyn (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fot0i",
+                           "clientName":  "Joyn Digital (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f18sl",
+                           "clientName":  "Kalm Tul Hajj Wa Umra Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fjts5",
+                           "clientName":  "Kardesler Security Company (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ff8kc",
+                           "clientName":  "Karwan-E-Zam Zam (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fhngh",
+                           "clientName":  "Khan Venture Llc (Usa)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fhf1t",
+                           "clientName":  "Kohsar Steel Industries (Kohsar Steel Mills)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fa9lo",
+                           "clientName":  "Kuunda Pakistan (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fvygh",
+                           "clientName":  "M R Call Centre (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f5sq6",
+                           "clientName":  "M/S Shop In",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fglth",
+                           "clientName":  "Majmua-E-Zam Zam (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fcwth",
+                           "clientName":  "Marghazar Flour \u0026 General Mills",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3flqul",
+                           "clientName":  "Mehanti Associates (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fx7x3",
+                           "clientName":  "Mehboob Elahi (Optics)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fdv34",
+                           "clientName":  "Mera P C Solution Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f84q5",
+                           "clientName":  "Mindtune Innovations Pvt Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ftzla",
+                           "clientName":  "Miracle",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fy0xe",
+                           "clientName":  "Mk Civil Works Solutions (Mubeen Silver Works)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fvmly",
+                           "clientName":  "Mobile Shop Saddar - Arsalan Jadoon",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fzsp4",
+                           "clientName":  "My Home International Trading Co.",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3foxte",
+                           "clientName":  "Neotic Holdings Private Limited",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ftzpn",
+                           "clientName":  "Neotic Pakistan Private Limited",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fujvw",
+                           "clientName":  "Neotic Technologies Private Limited",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fxxy9",
+                           "clientName":  "NEWBRIDGE TECHNOLOGIES LLP",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fg5re",
+                           "clientName":  "Noman Traders",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fpuee",
+                           "clientName":  "Nova Engineering",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f98ov",
+                           "clientName":  "One World Executive (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fkctd",
+                           "clientName":  "ORVIX HOSTING (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fywol",
+                           "clientName":  "Pak Iron \u0026 Steel Casting (Aop)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3ffgrq",
+                           "clientName":  "Protaxhelp Pakistan (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fdetg",
+                           "clientName":  "Prox Marketing",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fsei5",
+                           "clientName":  "Qadir Khan Foundation",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fg9gj",
+                           "clientName":  "QCS MEDICAL (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3f9x7a",
+                           "clientName":  "Quantum Edge (Aop)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fxfqw",
+                           "clientName":  "Quantum Edge (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fbe3x",
+                           "clientName":  "Qubalink Inc.",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fl5j1",
+                           "clientName":  "Rahber Facilitation Services (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fll7t",
+                           "clientName":  "Rehab Initiative",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f9d6c",
+                           "clientName":  "Rehana Latif",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fav20",
+                           "clientName":  "RESONANCE CAFÉ (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fz08p",
+                           "clientName":  "Rinor (Smc-Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f37ps",
+                           "clientName":  "RIVERMONT INTERNATIONAL SCHOOL (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fce8f",
+                           "clientName":  "Rozan",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f0p2g",
+                           "clientName":  "Rozan Employees\u0027 Contributory Fund",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f2bm7",
+                           "clientName":  "Rozan Staff Provident Fund",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fj3bj",
+                           "clientName":  "SAFA ASTER (S.A.) PHARMACEUTICALS (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3f30n0",
+                           "clientName":  "Saleem Engineering \u0026 Co.",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fwram",
+                           "clientName":  "Sargodha Pipeline (Azhar Hussain)",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fblr5",
+                           "clientName":  "Satchet",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fjdd9",
+                           "clientName":  "Shamas Ul Haramain Sharfain Private Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fjaoz",
+                           "clientName":  "Sheikh Siraj Foundation",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fvgdz",
+                           "clientName":  "SKYMERIDIAN CONSULTING (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fy075",
+                           "clientName":  "Smart Source Traders",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f9s67",
+                           "clientName":  "Smc Islamabad (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fmzjt",
+                           "clientName":  "SOUQ AL ARABIA LLP",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3f5vsy",
+                           "clientName":  "Source Tactical (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3famzx",
+                           "clientName":  "South Eagle Welfare Organisation",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f3k09",
+                           "clientName":  "SPHINX DYNAMICS (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fej2e",
+                           "clientName":  "Startup Business Bureau (Salar Ventures Pvt)",
+                           "clientStatus":  "Active",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fc6kk",
+                           "clientName":  "Taida Supply Chain Management (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fo8ow",
+                           "clientName":  "TECHNOLAB (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fg9w5",
+                           "clientName":  "Technology Innovators (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fzecg",
+                           "clientName":  "Teleresources Engineering Pakistan (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f1nii",
+                           "clientName":  "Tellaxy Call Centre Pvt Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fvmhy",
+                           "clientName":  "Terranexus Engineers Smc (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fus19",
+                           "clientName":  "Tetra",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fbwfp",
+                           "clientName":  "The Kaghan Memorial Trust",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3flw3f",
+                           "clientName":  "THINKYARD (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fj7qf",
+                           "clientName":  "TRANSACT BPO LLP",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fbu70",
+                           "clientName":  "Tryngo Technologies (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fylvv",
+                           "clientName":  "Tycoon International",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fxwec",
+                           "clientName":  "Vision Building Future",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f92q2",
+                           "clientName":  "Zaka Public School",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fc6tp",
+                           "clientName":  "ZONE LABS (PRIVATE) LIMITED",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3f3o8r",
+                           "clientName":  "TeamGreens Welfare Organization",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fhot4",
+                           "clientName":  "Clinexus Consultancy pvt Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fq7k6",
+                           "clientName":  "GRS pvt Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fze1l",
+                           "clientName":  "Envoy FS pvt Ltd.",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fqeuj",
+                           "clientName":  "CPD NGO+ udn to be generated",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fjvgs",
+                           "clientName":  "Hoam Facility Managment (Pvt) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f3ozi",
+                           "clientName":  "DIGITAL SINGULAR EDUCATION SYSTEM",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fnxos",
+                           "clientName":  "HB Media (Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f0zq5",
+                           "clientName":  "Elevntra pvt ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f2ild",
+                           "clientName":  "PakIron Steel \u0026 Casting (Private) Ltd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fn21z",
+                           "clientName":  "GLC",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f4hq3",
+                           "clientName":  "HCS",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f8opg",
+                           "clientName":  "Callconnect",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3filxr",
+                           "clientName":  "FlyTrip",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fwvzv",
+                           "clientName":  "Lemonadd",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fmi1s",
+                           "clientName":  "Mehnti Associate",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3f3whz",
+                           "clientName":  "Clinxcess HC",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fuosj",
+                           "clientName":  "Flex World",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fng2g",
+                           "clientName":  "Optics",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fuy50",
+                           "clientName":  "Vertex UPVC",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fpzvv",
+                           "clientName":  "B And B Pharmacy",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3flvc3",
+                           "clientName":  "Medical Gateway Solutions LLP",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  7,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  12
+                       },
+                       {
+                           "clientId":  "cli-my1www3fg0cf",
+                           "clientName":  "Souq Al Arabia Enterprise LLP",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       },
+                       {
+                           "clientId":  "cli-my1www3fzbag",
+                           "clientName":  "Gridlock Studio (Smc-Private) Limited",
+                           "clientStatus":  "Inactive",
+                           "cuin":  "",
+                           "sizeClass":  "Company Size Classification Pending Verification",
+                           "missingCount":  8,
+                           "missingFields":  [
+                                                 "CUIN",
+                                                 "Incorporation Date",
+                                                 "Registered Office",
+                                                 "Paid-Up Capital",
+                                                 "Officers/Auditor",
+                                                 "Beneficial Owners (UBO)",
+                                                 "Last AGM Date",
+                                                 "Size Class Pending"
+                                             ],
+                           "completenessPct":  0
+                       }
+                   ]
+}

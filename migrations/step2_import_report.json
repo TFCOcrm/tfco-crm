@@ -1,0 +1,1970 @@
+{
+    "generatedAt":  "2026-12-25T09:16:24Z",
+    "sourceDbPath":  "D:\\CRM_TFCO\\data\\database.json",
+    "targetStagingDbPath":  "D:\\CRM_TFCO\\data\\database.json",
+    "backupPath":  "D:\\CRM_TFCO\\data\\backups\\database_pre_phase1_20261225_141624.json",
+    "invariants":  {
+                       "clientCountBefore":  168,
+                       "clientCountAfter":  168,
+                       "clientIdsIdentical":  true,
+                       "userCountBefore":  28,
+                       "userCountAfter":  28,
+                       "userIdsIdentical":  true
+                   },
+    "importedCounts":  {
+                           "regulatorySources":  24,
+                           "regulations":  53,
+                           "applicabilityRules":  53,
+                           "ruleConditions":  67,
+                           "complianceLists":  10,
+                           "profileFieldDefinitions":  34,
+                           "frameworkRouting":  5,
+                           "complianceTestCases":  10
+                       },
+    "rejectedRowCount":  0,
+    "rejectedRows":  [
+
+                     ],
+    "blankMandatoryCount":  271,
+    "blankMandatorySummary":  [
+                                  {
+                                      "sheetField":  "Sources, Official / Reference URL",
+                                      "count":  1,
+                                      "sampleIds":  "Provincial Regulator"
+                                  },
+                                  {
+                                      "sheetField":  "Rule Catalog, Effective From",
+                                      "count":  47,
+                                      "sampleIds":  "COR-01, COR-02, COR-03, COR-04, COR-05"
+                                  },
+                                  {
+                                      "sheetField":  "Rule Catalog, Reviewer",
+                                      "count":  53,
+                                      "sampleIds":  "COR-01, COR-02, COR-03, COR-04, COR-05"
+                                  },
+                                  {
+                                      "sheetField":  "Rule Catalog, Review Date",
+                                      "count":  53,
+                                      "sampleIds":  "COR-01, COR-02, COR-03, COR-04, COR-05"
+                                  },
+                                  {
+                                      "sheetField":  "Rule Catalog, Evidence Ref",
+                                      "count":  53,
+                                      "sampleIds":  "COR-01, COR-02, COR-03, COR-04, COR-05"
+                                  },
+                                  {
+                                      "sheetField":  "Regulations (derived), Section / Paragraph \u0026 Publication Date",
+                                      "count":  53,
+                                      "sampleIds":  "REG-COR-01, REG-COR-02, REG-COR-03, REG-COR-04, REG-COR-05"
+                                  },
+                                  {
+                                      "sheetField":  "Rule Catalog, Official Source URL",
+                                      "count":  6,
+                                      "sampleIds":  "IND-CON, IND-HEA, IND-EDU, IND-HOT, IND-AGR"
+                                  },
+                                  {
+                                      "sheetField":  "Profile Fields, Field Key",
+                                      "count":  5,
+                                      "sampleIds":  "Tax Registrations, Regulatory Licenses, Public Interest / SOE, Special Tax Status, Evidence / Reviewer"
+                                  }
+                              ],
+    "blankMandatoryDetails":  [
+                                  {
+                                      "sheet":  "Sources",
+                                      "row":  22,
+                                      "recordId":  "Provincial Regulator",
+                                      "field":  "Official / Reference URL",
+                                      "note":  "Source has no official URL; left blank (never invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  2,
+                                      "recordId":  "COR-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  2,
+                                      "recordId":  "COR-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  2,
+                                      "recordId":  "COR-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  2,
+                                      "recordId":  "COR-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  2,
+                                      "recordId":  "REG-COR-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  3,
+                                      "recordId":  "COR-02",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  3,
+                                      "recordId":  "COR-02",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  3,
+                                      "recordId":  "COR-02",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  3,
+                                      "recordId":  "COR-02",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  3,
+                                      "recordId":  "REG-COR-02",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  4,
+                                      "recordId":  "COR-03",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  4,
+                                      "recordId":  "COR-03",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  4,
+                                      "recordId":  "COR-03",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  4,
+                                      "recordId":  "COR-03",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  4,
+                                      "recordId":  "REG-COR-03",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  5,
+                                      "recordId":  "COR-04",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  5,
+                                      "recordId":  "COR-04",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  5,
+                                      "recordId":  "COR-04",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  5,
+                                      "recordId":  "COR-04",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  5,
+                                      "recordId":  "REG-COR-04",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  6,
+                                      "recordId":  "COR-05",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  6,
+                                      "recordId":  "COR-05",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  6,
+                                      "recordId":  "COR-05",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  6,
+                                      "recordId":  "COR-05",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  6,
+                                      "recordId":  "REG-COR-05",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  7,
+                                      "recordId":  "TAX-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  7,
+                                      "recordId":  "TAX-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  7,
+                                      "recordId":  "TAX-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  7,
+                                      "recordId":  "TAX-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  7,
+                                      "recordId":  "REG-TAX-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  8,
+                                      "recordId":  "TAX-02",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  8,
+                                      "recordId":  "TAX-02",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  8,
+                                      "recordId":  "TAX-02",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  8,
+                                      "recordId":  "TAX-02",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  8,
+                                      "recordId":  "REG-TAX-02",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  9,
+                                      "recordId":  "TAX-03",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  9,
+                                      "recordId":  "TAX-03",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  9,
+                                      "recordId":  "TAX-03",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  9,
+                                      "recordId":  "TAX-03",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  9,
+                                      "recordId":  "REG-TAX-03",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  10,
+                                      "recordId":  "TAX-04",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  10,
+                                      "recordId":  "TAX-04",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  10,
+                                      "recordId":  "TAX-04",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  10,
+                                      "recordId":  "TAX-04",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  10,
+                                      "recordId":  "REG-TAX-04",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  11,
+                                      "recordId":  "TAX-05",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  11,
+                                      "recordId":  "TAX-05",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  11,
+                                      "recordId":  "TAX-05",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  11,
+                                      "recordId":  "TAX-05",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  11,
+                                      "recordId":  "REG-TAX-05",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  12,
+                                      "recordId":  "TAX-06",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  12,
+                                      "recordId":  "TAX-06",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  12,
+                                      "recordId":  "TAX-06",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  12,
+                                      "recordId":  "TAX-06",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  12,
+                                      "recordId":  "REG-TAX-06",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  13,
+                                      "recordId":  "TAX-07",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  13,
+                                      "recordId":  "TAX-07",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  13,
+                                      "recordId":  "TAX-07",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  13,
+                                      "recordId":  "TAX-07",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  13,
+                                      "recordId":  "REG-TAX-07",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  14,
+                                      "recordId":  "ACC-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  14,
+                                      "recordId":  "ACC-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  14,
+                                      "recordId":  "ACC-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  14,
+                                      "recordId":  "ACC-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  14,
+                                      "recordId":  "REG-ACC-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  15,
+                                      "recordId":  "ACC-02",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  15,
+                                      "recordId":  "ACC-02",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  15,
+                                      "recordId":  "ACC-02",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  15,
+                                      "recordId":  "ACC-02",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  15,
+                                      "recordId":  "REG-ACC-02",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  16,
+                                      "recordId":  "ACC-03",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  16,
+                                      "recordId":  "ACC-03",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  16,
+                                      "recordId":  "ACC-03",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  16,
+                                      "recordId":  "ACC-03",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  16,
+                                      "recordId":  "REG-ACC-03",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  17,
+                                      "recordId":  "ACC-04",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  17,
+                                      "recordId":  "ACC-04",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  17,
+                                      "recordId":  "ACC-04",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  17,
+                                      "recordId":  "ACC-04",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  17,
+                                      "recordId":  "REG-ACC-04",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  18,
+                                      "recordId":  "AUD-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  18,
+                                      "recordId":  "AUD-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  18,
+                                      "recordId":  "AUD-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  18,
+                                      "recordId":  "AUD-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  18,
+                                      "recordId":  "REG-AUD-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  19,
+                                      "recordId":  "AUD-02",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  19,
+                                      "recordId":  "AUD-02",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  19,
+                                      "recordId":  "AUD-02",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  19,
+                                      "recordId":  "AUD-02",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  19,
+                                      "recordId":  "REG-AUD-02",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  20,
+                                      "recordId":  "AUD-03",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  20,
+                                      "recordId":  "AUD-03",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  20,
+                                      "recordId":  "AUD-03",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  20,
+                                      "recordId":  "AUD-03",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  20,
+                                      "recordId":  "REG-AUD-03",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  21,
+                                      "recordId":  "IND-MAN",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  21,
+                                      "recordId":  "IND-MAN",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  21,
+                                      "recordId":  "IND-MAN",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  21,
+                                      "recordId":  "IND-MAN",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  21,
+                                      "recordId":  "REG-IND-MAN",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  22,
+                                      "recordId":  "IND-TRA",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  22,
+                                      "recordId":  "IND-TRA",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  22,
+                                      "recordId":  "IND-TRA",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  22,
+                                      "recordId":  "IND-TRA",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  22,
+                                      "recordId":  "REG-IND-TRA",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  23,
+                                      "recordId":  "IND-CON",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  23,
+                                      "recordId":  "IND-CON",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  23,
+                                      "recordId":  "IND-CON",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  23,
+                                      "recordId":  "IND-CON",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  23,
+                                      "recordId":  "IND-CON",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  23,
+                                      "recordId":  "REG-IND-CON",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  24,
+                                      "recordId":  "IND-ITS",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  24,
+                                      "recordId":  "IND-ITS",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  24,
+                                      "recordId":  "IND-ITS",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  24,
+                                      "recordId":  "IND-ITS",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  24,
+                                      "recordId":  "REG-IND-ITS",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  25,
+                                      "recordId":  "IND-HEA",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  25,
+                                      "recordId":  "IND-HEA",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  25,
+                                      "recordId":  "IND-HEA",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  25,
+                                      "recordId":  "IND-HEA",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  25,
+                                      "recordId":  "IND-HEA",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  25,
+                                      "recordId":  "REG-IND-HEA",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  26,
+                                      "recordId":  "IND-PHA",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  26,
+                                      "recordId":  "IND-PHA",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  26,
+                                      "recordId":  "IND-PHA",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  26,
+                                      "recordId":  "IND-PHA",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  26,
+                                      "recordId":  "REG-IND-PHA",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  27,
+                                      "recordId":  "IND-EDU",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  27,
+                                      "recordId":  "IND-EDU",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  27,
+                                      "recordId":  "IND-EDU",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  27,
+                                      "recordId":  "IND-EDU",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  27,
+                                      "recordId":  "IND-EDU",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  27,
+                                      "recordId":  "REG-IND-EDU",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  28,
+                                      "recordId":  "IND-NPO",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  28,
+                                      "recordId":  "IND-NPO",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  28,
+                                      "recordId":  "IND-NPO",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  28,
+                                      "recordId":  "IND-NPO",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  28,
+                                      "recordId":  "REG-IND-NPO",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  29,
+                                      "recordId":  "IND-BAN",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  29,
+                                      "recordId":  "IND-BAN",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  29,
+                                      "recordId":  "IND-BAN",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  29,
+                                      "recordId":  "IND-BAN",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  29,
+                                      "recordId":  "REG-IND-BAN",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  30,
+                                      "recordId":  "IND-NBF",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  30,
+                                      "recordId":  "IND-NBF",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  30,
+                                      "recordId":  "IND-NBF",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  30,
+                                      "recordId":  "IND-NBF",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  30,
+                                      "recordId":  "REG-IND-NBF",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  31,
+                                      "recordId":  "IND-INS",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  31,
+                                      "recordId":  "IND-INS",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  31,
+                                      "recordId":  "IND-INS",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  31,
+                                      "recordId":  "IND-INS",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  31,
+                                      "recordId":  "REG-IND-INS",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  32,
+                                      "recordId":  "IND-POW",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  32,
+                                      "recordId":  "IND-POW",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  32,
+                                      "recordId":  "IND-POW",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  32,
+                                      "recordId":  "IND-POW",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  32,
+                                      "recordId":  "REG-IND-POW",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  33,
+                                      "recordId":  "IND-OIL",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  33,
+                                      "recordId":  "IND-OIL",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  33,
+                                      "recordId":  "IND-OIL",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  33,
+                                      "recordId":  "IND-OIL",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  33,
+                                      "recordId":  "REG-IND-OIL",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  34,
+                                      "recordId":  "IND-TEL",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  34,
+                                      "recordId":  "IND-TEL",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  34,
+                                      "recordId":  "IND-TEL",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  34,
+                                      "recordId":  "IND-TEL",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  34,
+                                      "recordId":  "REG-IND-TEL",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  35,
+                                      "recordId":  "IND-HOT",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  35,
+                                      "recordId":  "IND-HOT",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  35,
+                                      "recordId":  "IND-HOT",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  35,
+                                      "recordId":  "IND-HOT",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  35,
+                                      "recordId":  "IND-HOT",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  35,
+                                      "recordId":  "REG-IND-HOT",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  36,
+                                      "recordId":  "IND-RET",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  36,
+                                      "recordId":  "IND-RET",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  36,
+                                      "recordId":  "IND-RET",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  36,
+                                      "recordId":  "IND-RET",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  36,
+                                      "recordId":  "REG-IND-RET",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  37,
+                                      "recordId":  "IND-PRO",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  37,
+                                      "recordId":  "IND-PRO",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  37,
+                                      "recordId":  "IND-PRO",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  37,
+                                      "recordId":  "IND-PRO",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  37,
+                                      "recordId":  "REG-IND-PRO",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  38,
+                                      "recordId":  "IND-LOG",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  38,
+                                      "recordId":  "IND-LOG",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  38,
+                                      "recordId":  "IND-LOG",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  38,
+                                      "recordId":  "IND-LOG",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  38,
+                                      "recordId":  "REG-IND-LOG",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  39,
+                                      "recordId":  "IND-AGR",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  39,
+                                      "recordId":  "IND-AGR",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  39,
+                                      "recordId":  "IND-AGR",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  39,
+                                      "recordId":  "IND-AGR",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  39,
+                                      "recordId":  "IND-AGR",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  39,
+                                      "recordId":  "REG-IND-AGR",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  40,
+                                      "recordId":  "IND-FUN",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  40,
+                                      "recordId":  "IND-FUN",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  40,
+                                      "recordId":  "IND-FUN",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  40,
+                                      "recordId":  "IND-FUN",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  40,
+                                      "recordId":  "REG-IND-FUN",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  41,
+                                      "recordId":  "AML-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  41,
+                                      "recordId":  "AML-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  41,
+                                      "recordId":  "AML-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  41,
+                                      "recordId":  "AML-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  41,
+                                      "recordId":  "REG-AML-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  42,
+                                      "recordId":  "HR-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  42,
+                                      "recordId":  "HR-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  42,
+                                      "recordId":  "HR-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  42,
+                                      "recordId":  "HR-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  42,
+                                      "recordId":  "REG-HR-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  43,
+                                      "recordId":  "ECO-01",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  43,
+                                      "recordId":  "ECO-01",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  43,
+                                      "recordId":  "ECO-01",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  43,
+                                      "recordId":  "ECO-01",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  43,
+                                      "recordId":  "REG-ECO-01",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  44,
+                                      "recordId":  "COR-06",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  44,
+                                      "recordId":  "COR-06",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  44,
+                                      "recordId":  "COR-06",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  44,
+                                      "recordId":  "COR-06",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  44,
+                                      "recordId":  "REG-COR-06",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  45,
+                                      "recordId":  "COR-07",
+                                      "field":  "Official Source URL",
+                                      "note":  "Source ID \u0027Provincial Regulator\u0027 has no URL in Sources sheet"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  45,
+                                      "recordId":  "COR-07",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  45,
+                                      "recordId":  "COR-07",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  45,
+                                      "recordId":  "COR-07",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  45,
+                                      "recordId":  "COR-07",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  45,
+                                      "recordId":  "REG-COR-07",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  46,
+                                      "recordId":  "ACC-04A",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  46,
+                                      "recordId":  "ACC-04A",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  46,
+                                      "recordId":  "ACC-04A",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  46,
+                                      "recordId":  "REG-ACC-04A",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  47,
+                                      "recordId":  "ACC-04B",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  47,
+                                      "recordId":  "ACC-04B",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  47,
+                                      "recordId":  "ACC-04B",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  47,
+                                      "recordId":  "REG-ACC-04B",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  48,
+                                      "recordId":  "ACC-04C",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  48,
+                                      "recordId":  "ACC-04C",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  48,
+                                      "recordId":  "ACC-04C",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  48,
+                                      "recordId":  "REG-ACC-04C",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  49,
+                                      "recordId":  "ACC-05",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  49,
+                                      "recordId":  "ACC-05",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  49,
+                                      "recordId":  "ACC-05",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  49,
+                                      "recordId":  "REG-ACC-05",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  50,
+                                      "recordId":  "ACC-06",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  50,
+                                      "recordId":  "ACC-06",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  50,
+                                      "recordId":  "ACC-06",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  50,
+                                      "recordId":  "REG-ACC-06",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  51,
+                                      "recordId":  "ACC-07",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  51,
+                                      "recordId":  "ACC-07",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  51,
+                                      "recordId":  "ACC-07",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  51,
+                                      "recordId":  "ACC-07",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  51,
+                                      "recordId":  "REG-ACC-07",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  52,
+                                      "recordId":  "AUD-04",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  52,
+                                      "recordId":  "AUD-04",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  52,
+                                      "recordId":  "AUD-04",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  52,
+                                      "recordId":  "REG-AUD-04",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  53,
+                                      "recordId":  "AML-02",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  53,
+                                      "recordId":  "AML-02",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  53,
+                                      "recordId":  "AML-02",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  53,
+                                      "recordId":  "AML-02",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  53,
+                                      "recordId":  "REG-AML-02",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  54,
+                                      "recordId":  "AML-03",
+                                      "field":  "Effective From",
+                                      "note":  "Blank effective date (left blank; not invented)"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  54,
+                                      "recordId":  "AML-03",
+                                      "field":  "Reviewer",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  54,
+                                      "recordId":  "AML-03",
+                                      "field":  "Review Date",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Rule Catalog",
+                                      "row":  54,
+                                      "recordId":  "AML-03",
+                                      "field":  "Evidence Ref",
+                                      "note":  "Required before rule can be Approved"
+                                  },
+                                  {
+                                      "sheet":  "Regulations (derived)",
+                                      "row":  54,
+                                      "recordId":  "REG-AML-03",
+                                      "field":  "Section / Paragraph \u0026 Publication Date",
+                                      "note":  "Not present in Matrix v0.2; left blank for technical reviewer completion"
+                                  },
+                                  {
+                                      "sheet":  "Profile Fields",
+                                      "row":  7,
+                                      "recordId":  "Tax Registrations",
+                                      "field":  "Field Key",
+                                      "note":  "Non-engine descriptive profile field (no Field Key in matrix); assigned canonical key"
+                                  },
+                                  {
+                                      "sheet":  "Profile Fields",
+                                      "row":  10,
+                                      "recordId":  "Regulatory Licenses",
+                                      "field":  "Field Key",
+                                      "note":  "Non-engine descriptive profile field (no Field Key in matrix); assigned canonical key"
+                                  },
+                                  {
+                                      "sheet":  "Profile Fields",
+                                      "row":  13,
+                                      "recordId":  "Public Interest / SOE",
+                                      "field":  "Field Key",
+                                      "note":  "Non-engine descriptive profile field (no Field Key in matrix); assigned canonical key"
+                                  },
+                                  {
+                                      "sheet":  "Profile Fields",
+                                      "row":  17,
+                                      "recordId":  "Special Tax Status",
+                                      "field":  "Field Key",
+                                      "note":  "Non-engine descriptive profile field (no Field Key in matrix); assigned canonical key"
+                                  },
+                                  {
+                                      "sheet":  "Profile Fields",
+                                      "row":  19,
+                                      "recordId":  "Evidence / Reviewer",
+                                      "field":  "Field Key",
+                                      "note":  "Non-engine descriptive profile field (no Field Key in matrix); assigned canonical key"
+                                  }
+                              ]
+}

@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tanveer Faisal &amp; Co., Chartered Accountants</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- Local SheetJS for 100% reliable .xlsx / .xls / .csv import & export -->
+  <script src="xlsx.full.min.js"></script>
+</head>
+<body>
+  <!-- Authentication Screen -->
+  <div id="authScreen" class="auth-wrap" hidden>
+    <div class="auth-card">
+      <div class="auth-brand" style="flex-direction:column;align-items:flex-start;gap:10px">
+        <img src="/logo.png" alt="Tanveer Faisal &amp; Co., Chartered Accountants" style="max-width:100%;height:46px;object-fit:contain">
+        <p style="margin:0;font-size:13px;color:var(--muted)">Integrated Practice Management, Client Compliance &amp; Billing</p>
+      </div>
+      <form id="loginForm" class="stack" style="gap:12px">
+        <div class="fld">
+          <label for="loginUser">Username</label>
+          <input id="loginUser" type="text" autocomplete="username" placeholder="e.g. admin, partner, manager" required>
+        </div>
+        <div class="fld">
+          <label for="loginPass">Password</label>
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Enter password" required>
+          <label style="display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-top:4px;cursor:pointer">
+            <input type="checkbox" id="togglePass" style="width:auto;min-height:auto"> Show password
+          </label>
+        </div>
+        <div id="loginErr" class="err" hidden></div>
+        <button type="submit" class="btn primary" style="width:100%">Sign in</button>
+      </form>
+      <div class="auth-demo">
+        <div class="lab" style="margin-bottom:4px">Staff Portal Sign-In</div>
+        <div class="meta">Use your assigned firm username and password. Contact Administrator if you need a password reset.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <div class="wrap" id="appShell" hidden>
+    <header class="top">
+      <div class="brand-head">
+        <div id="firmLogoBox" class="firm-logo" hidden></div>
+        <div>
+          <h1 id="appTitle">Tanveer Faisal &amp; Co. — Practice Management</h1>
+          <p>Client compliance checklists, engagements, employee tasks, QR invoicing, receipts &amp; reports.</p>
+        </div>
+      </div>
+      <div class="global-search-wrap" style="position:relative;flex:1;max-width:440px;margin:0 12px">
+        <input type="search" id="globalSmartSearch" placeholder="Search clients, engagements, tasks, regulations, or ask TFCO AI..." aria-label="Universal Smart Search" style="width:100%">
+        <div id="globalSearchDropdown" class="gs-dropdown" hidden></div>
+      </div>
+      <div class="userbar">
+        <button type="button" class="btn small" data-act="aibot-discussion-open" title="Client Meeting Discussion Mode">Discussion Mode</button>
+        <button type="button" class="btn small primary" data-act="aibot-open-help" title="Contextual Help">Help (?)</button>
+        <span class="user-pill" id="userBadge"></span>
+        <button type="button" class="btn small" data-act="logout">Sign out</button>
+      </div>
+    </header>
+
+    <div class="tiles" id="tiles" style="margin-bottom:12px"></div>
+
+    <nav class="tabs main-nav-13" id="nav" role="tablist" aria-label="Main Navigation">
+      <!-- 1. Dashboard -->
+      <button type="button" role="tab" data-act="go" data-arg="dash" data-perm="dashboard" aria-selected="false">Dashboard</button>
+      <!-- 2. Engagements -->
+      <button type="button" role="tab" data-act="go" data-arg="eng" aria-selected="false">Engagements</button>
+      <!-- 3. Referrals -->
+      <button type="button" role="tab" data-act="go" data-arg="ref" data-perm="referrals" aria-selected="false">Referrals</button>
+      <!-- 4. Clients (Checklists, Client Import) -->
+      <div class="nav-group" data-group="clients">
+        <button type="button" class="nav-parent" data-nav-toggle="clients" aria-expanded="false" aria-selected="false">Clients <span class="caret">▾</span></button>
+        <div class="nav-dropdown" role="menu">
+          <button type="button" role="tab" data-act="go" data-arg="check" data-group-parent="clients" aria-selected="true">Checklists</button>
+          <button type="button" role="tab" data-act="go" data-arg="import" data-perm="clients:import" data-group-parent="clients" aria-selected="false">Client Import</button>
+        </div>
+      </div>
+      <!-- 5. Compliances (AI Compliance, Tax Compliance, Corporate SECP) -->
+      <div class="nav-group" data-group="compliances">
+        <button type="button" class="nav-parent" data-nav-toggle="compliances" aria-expanded="false" aria-selected="false">Compliances <span class="caret">▾</span></button>
+        <div class="nav-dropdown" role="menu">
+          <button type="button" role="tab" data-act="go" data-arg="aicomp" data-group-parent="compliances" aria-selected="false">AI Compliance</button>
+          <button type="button" role="tab" data-act="go" data-arg="taxcomp" data-group-parent="compliances" aria-selected="false">Tax Compliance</button>
+          <button type="button" role="tab" data-act="go" data-arg="corpcomp" data-group-parent="compliances" aria-selected="false">Corporate (SECP)</button>
+        </div>
+      </div>
+      <!-- 6. AI Training -->
+      <button type="button" role="tab" data-act="go" data-arg="aitrain" aria-selected="false" hidden>AI Training</button>
+      <!-- 7. Planner (Tasks, Calendar, Planning) -->
+      <div class="nav-group" data-group="planner">
+        <button type="button" class="nav-parent" data-nav-toggle="planner" aria-expanded="false" aria-selected="false">Planner <span class="caret">▾</span></button>
+        <div class="nav-dropdown" role="menu">
+          <button type="button" role="tab" data-act="go" data-arg="task" data-group-parent="planner" aria-selected="false">Tasks</button>
+          <button type="button" role="tab" data-act="go" data-arg="cal" data-perm="calendar" data-group-parent="planner" aria-selected="false">Calendar</button>
+          <button type="button" role="tab" data-act="go" data-arg="plan" data-perm="planning" data-group-parent="planner" aria-selected="false">Planning</button>
+        </div>
+      </div>
+      <!-- 8. Finance (Quotations, Invoices, Receipts, Bank Recon) -->
+      <div class="nav-group" data-group="finance">
+        <button type="button" class="nav-parent" data-nav-toggle="finance" aria-expanded="false" aria-selected="false">Finance <span class="caret">▾</span></button>
+        <div class="nav-dropdown" role="menu">
+          <button type="button" role="tab" data-act="go" data-arg="quot" data-perm="quotations" data-group-parent="finance" aria-selected="false">Quotations</button>
+          <button type="button" role="tab" data-act="go" data-arg="inv" data-perm="invoices" data-group-parent="finance" aria-selected="false">Invoices</button>
+          <button type="button" role="tab" data-act="go" data-arg="rec" data-perm="receipts" data-group-parent="finance" aria-selected="false">Receipts</button>
+          <button type="button" role="tab" data-act="go" data-arg="recon" data-perm="recon" data-group-parent="finance" aria-selected="false">Bank Recon</button>
+        </div>
+      </div>
+      <!-- 9. Staff & HR -->
+      <button type="button" role="tab" data-act="go" data-arg="staff" aria-selected="false">Staff &amp; HR</button>
+      <!-- 10. Reports -->
+      <button type="button" role="tab" data-act="go" data-arg="rep" data-perm="reports" aria-selected="false">Reports</button>
+      <!-- 11. Alerts -->
+      <button type="button" role="tab" data-act="go" data-arg="alr" aria-selected="false">Alerts<span class="badge" id="alrBadge" hidden>0</span></button>
+      <!-- 12. Users & Logs -->
+      <button type="button" role="tab" data-act="go" data-arg="users" data-perm="users" aria-selected="false">Users &amp; Logs</button>
+      <!-- 13. Settings & Data -->
+      <button type="button" role="tab" data-act="go" data-arg="set" data-perm="settings" aria-selected="false">Settings &amp; Data</button>
+    </nav>
+    <div id="breadcrumbBar" class="breadcrumb-bar" aria-label="Breadcrumb"></div>
+
+    <div id="banner"></div>
+
+    <!-- Tab 0: Financial & Practice Dashboard -->
+    <section id="v-dash" hidden>
+      <div class="panel" id="dashboard"></div>
+    </section>
+
+    <!-- Tab 1: Checklists & Client Master (Preserved + Upgraded) -->
+    <section id="v-check">
+      <div class="layout">
+        <aside class="rail" aria-label="Clients">
+          <div class="rail-head">
+            <div class="row">
+              <input type="search" id="q" placeholder="Search clients, NTN, SECP" aria-label="Search clients">
+              <button class="btn primary" id="newBtn" type="button">New client</button>
+            </div>
+            <div class="row">
+              <button class="btn small" data-act="cli-info-open" style="flex:1" type="button">Client Information (22 Fields)</button>
+            </div>
+            <div class="row">
+              <button class="btn small" data-act="cli-import-modal" style="flex:1" type="button">Import Excel / CSV</button>
+              <button class="btn small" data-act="dl-cli-tpl" type="button" title="Download Excel template">Template</button>
+            </div>
+            <div class="filters" id="filters">
+              <button type="button" class="chip" data-filter="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-filter="overdue" aria-pressed="false">Overdue</button>
+              <button type="button" class="chip" data-filter="soon" aria-pressed="false">Due soon</button>
+              <button type="button" class="chip" data-filter="await" aria-pressed="false">Awaiting client</button>
+            </div>
+          </div>
+          <div class="clist" id="clist" aria-live="polite"></div>
+        </aside>
+        <main class="panel" id="panel"></main>
+      </div>
+    </section>
+
+    <!-- Tab 2: Professional Engagements -->
+    <section id="v-eng" hidden>
+      <div class="layout">
+        <aside class="rail" aria-label="Engagements">
+          <div class="rail-head">
+            <div class="row">
+              <input type="search" id="eq" placeholder="Search engagements" aria-label="Search engagements">
+              <button class="btn primary" data-act="eng-new" type="button">New</button>
+            </div>
+            <div class="filters" id="efilters">
+              <button type="button" class="chip" data-act="eng-filter" data-arg="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-act="eng-filter" data-arg="In Progress" aria-pressed="false">Active</button>
+              <button type="button" class="chip" data-act="eng-filter" data-arg="Under Review" aria-pressed="false">Review</button>
+              <button type="button" class="chip" data-act="eng-filter" data-arg="Completed" aria-pressed="false">Done</button>
+            </div>
+          </div>
+          <div class="clist" id="elist"></div>
+        </aside>
+        <main class="panel" id="epanel"></main>
+      </div>
+    </section>
+
+    <!-- Tab 3: Employee Tasks -->
+    <section id="v-task" hidden>
+      <div class="layout">
+        <aside class="rail" aria-label="Tasks">
+          <div class="rail-head">
+            <div class="row">
+              <input type="search" id="tq" placeholder="Search tasks" aria-label="Search tasks">
+              <button class="btn primary" data-act="task-new" type="button">New task</button>
+            </div>
+            <div class="filters" id="tfilters">
+              <button type="button" class="chip" data-act="task-filter" data-arg="mine" aria-pressed="false">My tasks</button>
+              <button type="button" class="chip" data-act="task-filter" data-arg="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-act="task-filter" data-arg="review" aria-pressed="false">Pending review</button>
+              <button type="button" class="chip" data-act="task-filter" data-arg="overdue" aria-pressed="false">Overdue</button>
+            </div>
+          </div>
+          <div class="clist" id="tlist"></div>
+        </aside>
+        <main class="panel" id="tpanel"></main>
+      </div>
+    </section>
+
+    <!-- Tab 4: Invoices -->
+    <section id="v-inv" hidden>
+      <div class="layout">
+        <aside class="rail" aria-label="Invoices">
+          <div class="rail-head">
+            <div class="row">
+              <input type="search" id="iq" placeholder="Search invoices" aria-label="Search invoices">
+              <button class="btn primary" data-act="inv-new" type="button">New invoice</button>
+            </div>
+            <div class="row">
+              <button class="btn small" data-act="inv-run-recurring" style="flex:1" type="button">Generate due recurring</button>
+            </div>
+            <div class="filters" id="ifilters">
+              <button type="button" class="chip" data-act="inv-filter" data-arg="all" aria-pressed="true">All</button>
+              <button type="button" class="chip" data-act="inv-filter" data-arg="draft" aria-pressed="false">Draft</button>
+              <button type="button" class="chip" data-act="inv-filter" data-arg="open" aria-pressed="false">Unpaid</button>
+              <button type="button" class="chip" data-act="inv-filter" data-arg="overdue" aria-pressed="false">Overdue</button>
+              <button type="button" class="chip" data-act="inv-filter" data-arg="paid" aria-pressed="false">Paid</button>
+            </div>
+          </div>
+          <div class="clist" id="ilist"></div>
+        </aside>
+        <main class="panel" id="ipanel"></main>
+      </div>
+    </section>
+
+    <!-- Tab 5: Receipts -->
+    <section id="v-rec" hidden>
+      <div class="layout">
+        <aside class="rail" aria-label="Receipts">
+          <div class="rail-head">
+            <div class="row">
+              <input type="search" id="rq" placeholder="Search receipts" aria-label="Search receipts">
+              <button class="btn primary" data-act="rec-new" type="button">New receipt</button>
+            </div>
+          </div>
+          <div class="clist" id="rlist"></div>
+        </aside>
+        <main class="panel" id="rpanel"></main>
+      </div>
+    </section>
+
+    <!-- Tab 6: Reports (10 Reports) -->
+    <section id="v-rep" hidden>
+      <div class="panel" id="reports"></div>
+    </section>
+
+    <!-- Tab 7: Alerts -->
+    <section id="v-alr" hidden>
+      <div class="panel" id="alerts"></div>
+    </section>
+
+    <!-- Tab 8: Users & Audit Logs -->
+    <section id="v-users" hidden>
+      <div class="panel" id="usersPanel"></div>
+    </section>
+
+    <!-- Tab: Dedicated Client Import & Missing Information -->
+    <section id="v-import" hidden>
+      <div class="panel" id="importPanel"></div>
+    </section>
+
+    <!-- Tab: Calendar, Reminders & Staff Follow-Ups -->
+    <section id="v-cal" hidden>
+      <div class="panel" id="calPanel"></div>
+    </section>
+
+    <!-- Tab: Referral Fee, Commission & Ownership Management -->
+    <section id="v-ref" hidden>
+      <div class="panel" id="refPanel"></div>
+    </section>
+
+    <!-- Tab: Bank Receipt Reconciliation (Accounts Officer / Partner / ED / Admin) -->
+    <section id="v-recon" hidden>
+      <div class="panel" id="reconPanel"></div>
+    </section>
+
+    <!-- Tab: Daily Resource Planning, Google Sync & Budget vs Actual -->
+    <section id="v-plan" hidden>
+      <div class="panel" id="planPanel"></div>
+    </section>
+
+    <!-- Tab: Quotation Management -->
+    <section id="v-quot" hidden>
+      <div class="panel" id="quotPanel"></div>
+    </section>
+
+    <!-- Tab: Staff Master, Timesheets & Leave Management -->
+    <section id="v-staff" hidden>
+      <div class="panel" id="staffPanel"></div>
+    </section>
+
+    <!-- Tab: Core AI Compliance Agent (Phase 1) -->
+    <section id="v-aicomp" hidden>
+      <div class="panel" id="aicompView"></div>
+    </section>
+
+    <!-- Tab: Tax Compliance Module (Phase 2) -->
+    <section id="v-taxcomp" hidden>
+      <div class="panel" id="taxcompView"></div>
+    </section>
+
+    <!-- Tab: Corporate Compliance Module (Phase 3 — SECP) -->
+    <section id="v-corpcomp" hidden>
+      <div class="panel" id="corpcompView"></div>
+    </section>
+
+    <!-- Tab: TFCO AI Training Center -->
+    <section id="v-aitrain" hidden>
+      <div class="panel" id="aitrainView"></div>
+    </section>
+
+    <!-- Tab 9: Settings & Data -->
+    <section id="v-set" hidden>
+      <div class="panel" id="settings"></div>
+    </section>
+
+    <p class="foot">Compliance dates follow configurable FBR and SECP rules and move back to the previous working day when they fall on a weekend. Confirm them against current notifications before relying on them.</p>
+  </div>
+
+  <div class="modal" id="modal" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="qrcode.js"></script>
+  <script src="app.js"></script>
+  <script src="modules.js"></script>
+  <script src="crm_enhancements.js"></script>
+  <script src="pms_v4.js"></script>
+  <script src="planning_sync.js"></script>
+  <script src="hr_accounts.js"></script>
+  <script src="compliance_ai.js"></script>
+  <script src="tax_compliance.js"></script>
+  <script src="corporate_compliance.js"></script>
+  <script src="tfco_ai_bot.js"></script>
+  <script src="client_info_manager.js"></script>
+  <script src="planner_unified.js"></script>
+</body>
+</html>
