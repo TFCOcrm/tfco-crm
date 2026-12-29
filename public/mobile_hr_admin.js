@@ -30,8 +30,11 @@ window.TFCO_MOBILE_CRM = (function () {
 
     const c = data.config || {};
     const relHist = Array.isArray(c.releaseHistory) ? c.releaseHistory : (c.releaseHistory ? [c.releaseHistory] : []);
+    const routerIps = Array.isArray(c.officeRouterIps) ? c.officeRouterIps : (c.officeRouterIps ? [c.officeRouterIps] : []);
     const dlUrl = c.downloadPageUrl || (window.location.origin + '/mobile/download');
     const pwaUrl = c.pwaUrl || (window.location.origin + '/mobile/');
+    const recQrToken = c.receptionQrToken || 'TFCO-OFFICE-QR-2026';
+    const recQrUrl = pwaUrl.replace(/\/?$/, '/') + '?qr=' + encodeURIComponent(recQrToken);
 
     host.innerHTML = `
       <div class="panel-head">
@@ -47,9 +50,21 @@ window.TFCO_MOBILE_CRM = (function () {
       <div class="body">
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px">
           <div class="card" style="padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff">
-            <h3 style="margin-top:0">Scan QR Code to Install</h3>
+            <h3 style="margin-top:0">1. App Install QR Code</h3>
             <div id="tfcoMobileQrBox" style="display:inline-block;padding:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0"></div>
-            <div class="meta" style="margin-top:6px">Scan with any Android or iPhone camera to open:<br><a href="${esc(dlUrl)}" target="_blank" rel="noopener"><b>${esc(dlUrl)}</b></a></div>
+            <div class="meta" style="margin-top:6px">Staff scan once to install TFCO Mobile:<br><a href="${esc(dlUrl)}" target="_blank" rel="noopener"><b>${esc(dlUrl)}</b></a></div>
+          </div>
+
+          <div class="card" style="padding:16px;border:1px solid #0d9488;border-radius:10px;background:#f0fdfa">
+            <h3 style="margin-top:0">2. Office Reception Attendance QR</h3>
+            <div id="tfcoReceptionQrBox" style="display:inline-block;padding:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0"></div>
+            <div class="meta" style="margin-top:6px">
+              <b>Single QR for BOTH Check-In &amp; Check-Out</b> (place at office reception). Runs <b>4-Way Matching</b>: Employee ID + Reception QR + GPS + Office Router IP (${c.requireOfficeRouterIp ? '<span class="pill good">Wi-Fi Check ON</span>' : '<span class="pill warn">Wi-Fi Check OFF (Capture in Office)</span>'}).
+            </div>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+              <button type="button" class="btn small primary" id="mcPrintRecQrBtn">🖨 Print Reception QR Poster</button>
+              ${data.canAdmin ? `<button type="button" class="btn small" id="mcRegenQrBtn" title="Revokes old printed QR and generates a new one">↻ Regenerate QR</button>` : ''}
+            </div>
           </div>
 
           <div class="card" style="padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff">
@@ -99,10 +114,18 @@ window.TFCO_MOBILE_CRM = (function () {
                 <div class="fld"><label>Android Native Link (blank = Coming Soon)</label><input type="url" id="mc_and" value="${esc(c.androidDownloadUrl || '')}" placeholder="https://..."></div>
                 <div class="fld"><label>iPhone Native Link (blank = Coming Soon)</label><input type="url" id="mc_ios" value="${esc(c.iphoneDownloadUrl || '')}" placeholder="https://..."></div>
               </div>
+              <div class="fld" style="margin-top:8px">
+                <label>Allowed Office Router Public IPs (Nayatel &amp; PTCL — comma separated)</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <input type="text" id="mc_rips" value="${esc(routerIps.join(', '))}" placeholder="Sit in office, connect to Nayatel then PTCL, and click '+ Add Current Router IP'" style="flex:1;min-width:240px">
+                  <button type="button" class="btn small" id="mcAddIpBtn">+ Add Current Router IP (Nayatel / PTCL)</button>
+                </div>
+              </div>
               <div class="fld" style="margin-top:8px"><label>Installation Instructions</label><textarea id="mc_inst" rows="2">${esc(c.installInstructions || '')}</textarea></div>
               <div class="fld" style="margin-top:8px"><label>Support Information</label><input type="text" id="mc_sup" value="${esc(c.supportInfo || '')}"></div>
-              <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
                 <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="mc_en" ${c.serviceEnabled ? 'checked' : ''}> Mobile Attendance Service Enabled</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px"><input type="checkbox" id="mc_reqIp" ${c.requireOfficeRouterIp ? 'checked' : ''}> Require Office Wi-Fi Router IP Match (4-Way Check)</label>
                 <button type="button" class="btn small" id="mcUseGpsBtn">📍 Capture Office GPS from This Device</button>
                 <button type="submit" class="btn primary">Save Mobile App Settings</button>
               </div>
@@ -112,12 +135,65 @@ window.TFCO_MOBILE_CRM = (function () {
       </div>
     `;
 
-    // Render live QR code using existing qrcode.js (window.TFCO_QR.toSvg)
+    // Render live QR codes using existing qrcode.js (window.TFCO_QR.toSvg)
     const qrBox = document.getElementById('tfcoMobileQrBox');
     if (qrBox && window.TFCO_QR && typeof window.TFCO_QR.toSvg === 'function') {
-      qrBox.innerHTML = window.TFCO_QR.toSvg(dlUrl, 180);
+      qrBox.innerHTML = window.TFCO_QR.toSvg(dlUrl, 170);
     } else if (qrBox) {
       qrBox.textContent = dlUrl;
+    }
+    const recBox = document.getElementById('tfcoReceptionQrBox');
+    if (recBox && window.TFCO_QR && typeof window.TFCO_QR.toSvg === 'function') {
+      recBox.innerHTML = window.TFCO_QR.toSvg(recQrUrl, 170);
+    } else if (recBox) {
+      recBox.textContent = recQrUrl;
+    }
+
+    const printBtn = document.getElementById('mcPrintRecQrBtn');
+    if (printBtn) {
+      printBtn.addEventListener('click', () => {
+        const svg = (window.TFCO_QR && window.TFCO_QR.toSvg) ? window.TFCO_QR.toSvg(recQrUrl, 320) : recQrUrl;
+        const w = window.open('', '_blank', 'width=720,height=900');
+        w.document.write(`<!DOCTYPE html><html><head><title>TFCO Office Attendance QR</title>
+          <style>body{font-family:Segoe UI,Arial,sans-serif;text-align:center;padding:36px;color:#0f2942}
+          .box{border:3px solid #0f2942;border-radius:16px;padding:32px;max-width:520px;margin:0 auto}
+          img.logo{height:58px;margin-bottom:10px} h1{margin:6px 0;font-size:24px} p{color:#334155;font-size:14px;line-height:1.5}
+          .qr{margin:20px auto;display:inline-block;padding:16px;border:2px solid #cbd5e1;border-radius:12px}
+          .note{background:#f1f5f9;padding:12px;border-radius:8px;font-size:12px;margin-top:16px;text-align:left}</style></head>
+          <body><div class="box"><img class="logo" src="/logo.png" alt="TFCO"><h1>Office Attendance Check-In &amp; Check-Out</h1>
+          <p><b>${esc(c.officeName || 'Tanveer Faisal & Co., Chartered Accountants')}</b></p>
+          <div class="qr">${svg}</div>
+          <p><b>Scan this QR code with your phone camera upon arriving and leaving the office.</b></p>
+          <div class="note"><b>4-Way Security Verification:</b><br>1. Employee CRM Login ID<br>2. Official Office Reception QR Code<br>3. Live Foreground GPS Location<br>4. Office Wi-Fi Network Verification (Nayatel / PTCL)</div>
+          </div><script>window.onload=()=>setTimeout(()=>window.print(),300);<\/script></body></html>`);
+        w.document.close();
+      });
+    }
+
+    const regenBtn = document.getElementById('mcRegenQrBtn');
+    if (regenBtn) {
+      regenBtn.addEventListener('click', async () => {
+        if (!confirm('Regenerate Reception QR Code? Any previously printed or copied QR code will immediately become invalid.')) return;
+        try {
+          await api('/api/mobile/config', { method: 'POST', body: JSON.stringify({ regenerateReceptionQr: true }) });
+          showToast('New Reception QR Code generated! Please print the updated poster.');
+          renderMobilePortal();
+        } catch (err) { showToast(err.message || 'Regenerate failed.', true); }
+      });
+    }
+
+    const addIpBtn = document.getElementById('mcAddIpBtn');
+    if (addIpBtn) {
+      addIpBtn.addEventListener('click', async () => {
+        try {
+          const r = await api('/api/mobile/my-ip');
+          const el = document.getElementById('mc_rips');
+          const existing = (el.value || '').split(',').map(x => x.trim()).filter(Boolean);
+          if (r.ip && !existing.includes(r.ip)) existing.push(r.ip);
+          el.value = existing.join(', ');
+          showToast(`Detected current router IP: ${r.ip}. Click Save Mobile App Settings to apply.`);
+        } catch (err) { showToast(err.message || 'Could not detect IP.', true); }
+      });
     }
 
     const gpsBtn = document.getElementById('mcUseGpsBtn');
@@ -156,7 +232,9 @@ window.TFCO_MOBILE_CRM = (function () {
               iphoneDownloadUrl: document.getElementById('mc_ios').value.trim(),
               installInstructions: document.getElementById('mc_inst').value.trim(),
               supportInfo: document.getElementById('mc_sup').value.trim(),
-              serviceEnabled: document.getElementById('mc_en').checked
+              serviceEnabled: document.getElementById('mc_en').checked,
+              requireOfficeRouterIp: document.getElementById('mc_reqIp').checked,
+              officeRouterIps: (document.getElementById('mc_rips').value || '').split(',').map(x => x.trim()).filter(Boolean)
             })
           });
           showToast('TFCO Mobile settings saved.');
@@ -263,6 +341,7 @@ window.TFCO_MOBILE_CRM = (function () {
               <td class="mono">In: ${esc(r.checkInShortPkt)}<br>Out: ${esc(r.checkOutShortPkt || 'Missing')}<div class="meta">${esc(r.durationDisplay || '')}</div></td>
               <td>
                 <span class="pill">${esc(r.verificationMethod)}</span>
+                ${r.fourWaySummary ? `<div class="meta mono" style="margin-top:2px;color:#0f4c5c"><b>${esc(r.fourWaySummary)}</b></div>` : ''}
                 ${r.gpsLatitude != null ? `<div class="meta mono">${r.gpsLatitude}, ${r.gpsLongitude}${r.distanceMeters != null ? ` (${r.distanceMeters}m)` : ''}</div>` : ''}
                 ${r.photoReference ? `<button type="button" class="btn small" style="margin-top:4px;font-size:11px" data-act="att-view-photo" data-arg="${esc(r.photoReference)}">View Photo</button>` : ''}
               </td>

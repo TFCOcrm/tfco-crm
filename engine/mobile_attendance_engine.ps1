@@ -58,6 +58,9 @@ function Get-MobileConfig($db) {
         maxAccuracyMeters     = if ($c -and $c.maxAccuracyMeters) { [int]$c.maxAccuracyMeters } else { 100 }
         lateAfterTime         = if ($c -and $c.lateAfterTime) { [string]$c.lateAfterTime } else { "09:30" }
         photoRetentionDays    = if ($c -and $c.photoRetentionDays) { [int]$c.photoRetentionDays } else { 90 }
+        receptionQrToken      = if ($c -and $c.receptionQrToken) { [string]$c.receptionQrToken } else { "TFCO-OFFICE-QR-2026" }
+        requireOfficeRouterIp = if ($c -and $c.PSObject.Properties.Name -contains 'requireOfficeRouterIp') { [bool]$c.requireOfficeRouterIp } else { $false }
+        officeRouterIps       = if ($c -and $c.officeRouterIps) { @($c.officeRouterIps | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }) } else { @() }
         releaseHistory        = if ($c -and $c.releaseHistory) { @($c.releaseHistory) } else { @([PSCustomObject]@{ version="1.0.0"; date="2026-12-28"; notes="Initial release: GPS-first attendance, live camera verification, office & client-site check-in/out, HR verification." }) }
         updatedAt             = if ($c -and $c.updatedAt) { [string]$c.updatedAt } else { "" }
         updatedBy             = if ($c -and $c.updatedBy) { [string]$c.updatedBy } else { "" }
@@ -118,7 +121,7 @@ function Save-AttendancePhoto([string]$dataDir, [string]$attId, [string]$kind, [
     }
 }
 
-function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir) {
+function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir, [string]$clientIp = "") {
     $now = Get-PktNow
     $cfg = Get-MobileConfig $db
     if (-not $cfg.serviceEnabled) { throw "TFCO Mobile attendance service is currently paused by Administrator." }
@@ -260,6 +263,33 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir) {
         $approvalStatus = "Pending Verification"
     }
 
+    # 4-Way Matching checks for TFCO Office (Employee ID + Reception QR + GPS + Office Router IP)
+    $scannedQr = if ($body.receptionQrToken) { ([string]$body.receptionQrToken).Trim() } else { "" }
+    $qrMatched = $false
+    if (-not [string]::IsNullOrWhiteSpace($scannedQr)) {
+        if ($scannedQr -eq $cfg.receptionQrToken) {
+            $qrMatched = $true
+        } else {
+            [void]$flags.Add("Invalid or Revoked Office Reception QR Code")
+            $approvalStatus = "Pending Verification"
+        }
+    }
+    $routerIps = @($cfg.officeRouterIps | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne "" })
+    $routerMatched = $null
+    if ($locType -eq "TFCO Office" -and $routerIps.Count -gt 0) {
+        $routerMatched = ($routerIps -contains $clientIp)
+        if (-not $routerMatched -and $cfg.requireOfficeRouterIp) {
+            [void]$flags.Add("Not Connected to Office Wi-Fi Router (Detected IP: $clientIp)")
+            $approvalStatus = "Pending Verification"
+        }
+    }
+    $gpsOk = ($hasGps -and (($flags | Where-Object { $_ -match 'Geofence|Suspicious GPS|Low GPS|Stale|Mock|Not Yet Configured|Not Registered' }).Count -eq 0))
+    $wayChecks = @("ID:OK")
+    if ($qrMatched) { $wayChecks += "QR:OK" }
+    if ($gpsOk) { $wayChecks += "GPS:OK" } elseif ($hasGps) { $wayChecks += "GPS:WARN" }
+    if ($routerMatched -eq $true) { $wayChecks += "WiFi:OK" } elseif ($routerMatched -eq $false) { $wayChecks += "WiFi:MISMATCH" }
+    $fourWaySummary = ($wayChecks -join " | ")
+
     $rec = [PSCustomObject]@{
         attendanceId        = $attId
         requestId           = $clientReqId
@@ -296,6 +326,10 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir) {
         checkInPhotoHash    = $photoHash
         checkOutPhotoRef    = ""
         checkOutPhotoHash   = ""
+        clientIp            = $clientIp
+        receptionQrVerified = $qrMatched
+        routerIpMatched     = $routerMatched
+        fourWaySummary      = $fourWaySummary
         flags               = @($flags)
         explanation         = $explanation
         attendanceStatus    = $attendanceStatus
@@ -314,8 +348,9 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir) {
     return [PSCustomObject]@{ ok=$true; record=$rec }
 }
 
-function Invoke-AttendanceCheckOut($body, $db, $user, [string]$dataDir) {
+function Invoke-AttendanceCheckOut($body, $db, $user, [string]$dataDir, [string]$clientIp = "") {
     $now = Get-PktNow
+    $cfg = Get-MobileConfig $db
     $records = @($db.attendanceRecords)
     $open = @($records | Where-Object { $_.employeeId -eq $user.id -and [string]::IsNullOrWhiteSpace([string]$_.checkOutTimeUtc) } | Sort-Object checkInTimeUtc -Descending) | Select-Object -First 1
     if ($null -eq $open) {
@@ -334,14 +369,44 @@ function Invoke-AttendanceCheckOut($body, $db, $user, [string]$dataDir) {
     $open | Add-Member -NotePropertyName "checkOutShortPkt" -NotePropertyValue $now.pktShort -Force
     $open | Add-Member -NotePropertyName "durationMinutes"  -NotePropertyValue $mins -Force
     $open | Add-Member -NotePropertyName "durationDisplay"  -NotePropertyValue $durDisp -Force
+    $open | Add-Member -NotePropertyName "checkOutClientIp" -NotePropertyValue $clientIp -Force
 
+    # Check-out 4-way verification (Office Reception QR + GPS + Office Router IP)
+    $coFlags = New-Object System.Collections.ArrayList
+    foreach ($fl in @($open.flags)) { if ($fl) { [void]$coFlags.Add([string]$fl) } }
+    $scannedQr = if ($body.receptionQrToken) { ([string]$body.receptionQrToken).Trim() } else { "" }
+    if (-not [string]::IsNullOrWhiteSpace($scannedQr)) {
+        if ($scannedQr -eq $cfg.receptionQrToken) {
+            $open | Add-Member -NotePropertyName "checkOutQrVerified" -NotePropertyValue $true -Force
+        } else {
+            [void]$coFlags.Add("Check-Out: Invalid/Revoked Reception QR")
+            $open | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue "Pending Verification" -Force
+        }
+    }
+    if ($open.workLocationType -eq "TFCO Office" -and $cfg.requireOfficeRouterIp -and @($cfg.officeRouterIps).Count -gt 0) {
+        $rIps = @($cfg.officeRouterIps | ForEach-Object { ([string]$_).Trim() })
+        if ($rIps -notcontains $clientIp) {
+            [void]$coFlags.Add("Check-Out: Not on Office Wi-Fi Router (IP: $clientIp)")
+            $open | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue "Pending Verification" -Force
+        }
+    }
     if ($null -ne $body.latitude -and $null -ne $body.longitude -and [string]$body.latitude -ne "") {
-        $open | Add-Member -NotePropertyName "checkOutLat" -NotePropertyValue ([double]$body.latitude) -Force
-        $open | Add-Member -NotePropertyName "checkOutLng" -NotePropertyValue ([double]$body.longitude) -Force
+        $coLat = [double]$body.latitude; $coLng = [double]$body.longitude
+        $open | Add-Member -NotePropertyName "checkOutLat" -NotePropertyValue $coLat -Force
+        $open | Add-Member -NotePropertyName "checkOutLng" -NotePropertyValue $coLng -Force
         if ($null -ne $body.accuracy -and [string]$body.accuracy -ne "") {
             $open | Add-Member -NotePropertyName "checkOutAccuracy" -NotePropertyValue ([Math]::Round([double]$body.accuracy, 1)) -Force
         }
+        if ($open.workLocationType -eq "TFCO Office" -and $null -ne $cfg.officeLat -and $null -ne $cfg.officeLng) {
+            $coDist = Get-DistanceMeters $coLat $coLng $cfg.officeLat $cfg.officeLng
+            $open | Add-Member -NotePropertyName "checkOutDistMeters" -NotePropertyValue $coDist -Force
+            if ($coDist -gt $cfg.officeRadiusMeters) {
+                [void]$coFlags.Add("Check-Out Outside Office Geofence (${coDist}m)")
+                $open | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue "Pending Verification" -Force
+            }
+        }
     }
+    $open | Add-Member -NotePropertyName "flags" -NotePropertyValue $coFlags.ToArray() -Force
     if (-not [string]::IsNullOrWhiteSpace([string]$body.photoDataUrl)) {
         if ($body.liveCameraCaptured -ne $true) {
             return [PSCustomObject]@{ error="Gallery uploads are not allowed. Please capture a live camera photograph."; code=400 }

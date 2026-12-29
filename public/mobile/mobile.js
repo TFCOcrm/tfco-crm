@@ -6,8 +6,16 @@
   'use strict';
 
   const TOKEN_KEY = 'tfco_mobile_token';
+  const QR_KEY = 'tfco_scanned_qr';
+  const urlQr = new URLSearchParams(window.location.search).get('qr') || '';
+  if (urlQr) {
+    try { sessionStorage.setItem(QR_KEY, urlQr); } catch {}
+    try { window.history.replaceState({}, '', '/mobile/'); } catch {}
+  }
   const app = {
     token: localStorage.getItem(TOKEN_KEY) || '',
+    scannedQr: urlQr || (function () { try { return sessionStorage.getItem(QR_KEY) || ''; } catch { return ''; } })(),
+    qrAutoRouted: false,
     boot: null,
     view: 'home', // 'home' | 'checkin' | 'checkout' | 'history'
     locType: 'TFCO Office',
@@ -69,6 +77,20 @@
       b.engagements = toArr(b.engagements);
       b.modules = toArr(b.modules);
       app.boot = b;
+      // Smart Single-QR Routing: if employee scanned the Office Reception QR, auto-open Check-In or Check-Out!
+      if (app.scannedQr && !app.qrAutoRouted) {
+        app.qrAutoRouted = true;
+        app.locType = 'TFCO Office';
+        app.verMethod = 'GPS';
+        app.view = b.activeSession ? 'checkout' : 'checkin';
+        app.msg = {
+          type: 'good',
+          text: b.activeSession
+            ? '✓ Office Reception QR detected — Ready for Check-Out (4-Way Check Active).'
+            : '✓ Office Reception QR detected — Ready for Office Check-In (4-Way Check Active).'
+        };
+        requestGps();
+      }
     } catch (err) {
       app.msg = { type: 'err', text: err.message };
     }
@@ -169,6 +191,7 @@
         coordAgeSec,
         photoDataUrl: app.photoDataUrl || '',
         liveCameraCaptured: !!app.photoDataUrl,
+        receptionQrToken: app.scannedQr || '',
         explanation: app.explanation.trim(),
         exceptionReason: (!app.gps && app.verMethod === 'GPS') ? (app.gpsErr || 'GPS Unavailable') : ''
       };
@@ -176,6 +199,8 @@
       app.photoDataUrl = '';
       app.explanation = '';
       app.gps = null;
+      app.scannedQr = '';
+      try { sessionStorage.removeItem(QR_KEY); } catch {}
       const flagsTxt = (r.record && r.record.flags && r.record.flags.length) ? (' (' + r.record.flags.join('; ') + ')') : '';
       app.msg = {
         type: (r.record && r.record.approvalStatus === 'Approved') ? 'good' : 'warn',
@@ -200,12 +225,15 @@
         accuracy: app.gps ? app.gps.accuracy : null,
         photoDataUrl: app.photoDataUrl || '',
         liveCameraCaptured: !!app.photoDataUrl,
+        receptionQrToken: app.scannedQr || '',
         explanation: app.explanation.trim()
       };
       const r = await api('/api/attendance/check-out', { method: 'POST', body: JSON.stringify(payload) });
       app.photoDataUrl = '';
       app.explanation = '';
       app.gps = null;
+      app.scannedQr = '';
+      try { sessionStorage.removeItem(QR_KEY); } catch {}
       app.msg = {
         type: 'good',
         text: `Checked out at ${r.record.checkOutShortPkt} PKT. Total attendance duration: ${r.record.durationDisplay}. (Not automatically billed as timesheet hours.)`

@@ -4096,6 +4096,16 @@ try {
                     continue
                 }
 
+                if ($Path -eq "/api/mobile/my-ip" -and $Method -eq "GET") {
+                    if ($user.role -notin @("Administrator","HR Officer")) {
+                        Send-Json $Res 403 '{"error":"Only Administrator or HR Officer can read router IP."}'; continue
+                    }
+                    $xff = [string]$Req.Headers["X-Forwarded-For"]
+                    $cip = if (-not [string]::IsNullOrWhiteSpace($xff)) { ($xff.Split(',')[0]).Trim() } else { [string]$Req.RemoteEndPoint.Address.ToString() }
+                    Send-Json $Res 200 (ConvertTo-Json @{ ip=$cip } -Depth 4)
+                    continue
+                }
+
                 if ($Path -eq "/api/mobile/config" -and $Method -eq "GET") {
                     $mcfg = Get-MobileConfig $db
                     $out = [PSCustomObject]@{
@@ -4135,9 +4145,12 @@ try {
                         officeRadiusMeters  = if ($body.officeRadiusMeters) { [int]$body.officeRadiusMeters } else { $mcfg.officeRadiusMeters }
                         clientRadiusMeters  = if ($body.clientRadiusMeters) { [int]$body.clientRadiusMeters } else { $mcfg.clientRadiusMeters }
                         maxAccuracyMeters   = if ($body.maxAccuracyMeters) { [int]$body.maxAccuracyMeters } else { $mcfg.maxAccuracyMeters }
-                        lateAfterTime       = if ($body.lateAfterTime) { ([string]$body.lateAfterTime).Trim() } else { $mcfg.lateAfterTime }
-                        photoRetentionDays  = if ($body.photoRetentionDays) { [int]$body.photoRetentionDays } else { $mcfg.photoRetentionDays }
-                        releaseHistory      = $hist.ToArray()
+                        lateAfterTime         = if ($body.lateAfterTime) { ([string]$body.lateAfterTime).Trim() } else { $mcfg.lateAfterTime }
+                        photoRetentionDays    = if ($body.photoRetentionDays) { [int]$body.photoRetentionDays } else { $mcfg.photoRetentionDays }
+                        receptionQrToken      = if ($body.regenerateReceptionQr -eq $true) { "TFCO-REC-" + (Get-Date -Format "yyMMdd") + "-" + (Get-Random -Minimum 1000 -Maximum 9999) } elseif ($body.receptionQrToken) { ([string]$body.receptionQrToken).Trim() } else { $mcfg.receptionQrToken }
+                        requireOfficeRouterIp = if ($null -ne $body.requireOfficeRouterIp) { [bool]$body.requireOfficeRouterIp } else { [bool]$mcfg.requireOfficeRouterIp }
+                        officeRouterIps       = if ($null -ne $body.officeRouterIps) { @($body.officeRouterIps | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne "" } | Select-Object -Unique) } else { @($mcfg.officeRouterIps) }
+                        releaseHistory        = $hist.ToArray()
                         updatedAt           = $now.utcIso
                         updatedBy           = $user.fullName
                     }
@@ -4150,7 +4163,9 @@ try {
 
                 if ($Path -eq "/api/attendance/check-in" -and $Method -eq "POST") {
                     $body = Get-RequestBody $Req | ConvertFrom-Json
-                    $attRes = Invoke-AttendanceCheckIn $body $db $user $DataDir
+                    $xff = [string]$Req.Headers["X-Forwarded-For"]
+                    $cip = if (-not [string]::IsNullOrWhiteSpace($xff)) { ($xff.Split(',')[0]).Trim() } else { [string]$Req.RemoteEndPoint.Address.ToString() }
+                    $attRes = Invoke-AttendanceCheckIn $body $db $user $DataDir $cip
                     if ($attRes.error) {
                         $sc = if ($attRes.code) { [int]$attRes.code } else { 400 }
                         Send-Json $Res $sc (ConvertTo-Json @{ error=$attRes.error; existing=$attRes.existing } -Depth 8)
@@ -4163,7 +4178,9 @@ try {
 
                 if ($Path -eq "/api/attendance/check-out" -and $Method -eq "POST") {
                     $body = Get-RequestBody $Req | ConvertFrom-Json
-                    $attRes = Invoke-AttendanceCheckOut $body $db $user $DataDir
+                    $xff = [string]$Req.Headers["X-Forwarded-For"]
+                    $cip = if (-not [string]::IsNullOrWhiteSpace($xff)) { ($xff.Split(',')[0]).Trim() } else { [string]$Req.RemoteEndPoint.Address.ToString() }
+                    $attRes = Invoke-AttendanceCheckOut $body $db $user $DataDir $cip
                     if ($attRes.error) {
                         $sc = if ($attRes.code) { [int]$attRes.code } else { 400 }
                         Send-Json $Res $sc (ConvertTo-Json @{ error=$attRes.error } -Depth 6)
