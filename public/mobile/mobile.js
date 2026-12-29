@@ -17,9 +17,11 @@
     scannedQr: urlQr || (function () { try { return sessionStorage.getItem(QR_KEY) || ''; } catch { return ''; } })(),
     qrAutoRouted: false,
     boot: null,
-    view: 'home', // 'home' | 'checkin' | 'checkout' | 'history'
+    view: 'home', // 'home' | 'checkin' | 'checkout' | 'request' | 'history'
     locType: 'TFCO Office',
+    assignCat: 'Audit Assignment',
     verMethod: 'GPS', // 'GPS' | 'Camera'
+    myWlrs: [],
     clientId: '',
     clientSearch: '',
     engagementId: '',
@@ -77,6 +79,10 @@
       b.engagements = toArr(b.engagements);
       b.modules = toArr(b.modules);
       app.boot = b;
+      try {
+        const w = await api('/api/location-requests');
+        app.myWlrs = toArr(w.myRequests);
+      } catch {}
       // Smart Single-QR Routing: if employee scanned the Office Reception QR, auto-open Check-In or Check-Out!
       if (app.scannedQr && !app.qrAutoRouted) {
         app.qrAutoRouted = true;
@@ -182,6 +188,7 @@
       const payload = {
         requestId: 'CI-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
         workLocationType: app.locType,
+        assignmentCategory: app.assignCat,
         verificationMethod: app.verMethod,
         clientId: app.locType === 'Client Site' ? app.clientId : '',
         engagementId: app.locType === 'Client Site' ? app.engagementId : '',
@@ -349,6 +356,17 @@
           </select>
         </div>
 
+        ${app.locType !== 'TFCO Office' ? `
+          <div class="m-fld">
+            <label>Assignment Category (Routes Approval Automatically)</label>
+            <select id="mAssignCat">
+              <option value="Audit Assignment"${app.assignCat === 'Audit Assignment' ? ' selected' : ''}>Audit Assignment (→ Supervisor 1: Momina)</option>
+              <option value="Advisory Assignment"${app.assignCat === 'Advisory Assignment' ? ' selected' : ''}>Advisory Assignment (→ Supervisor 2: Aitzaz)</option>
+              <option value="Other / General"${app.assignCat === 'Other / General' ? ' selected' : ''}>Other / General (→ Director/Partner: Khalid / Tanveer)</option>
+            </select>
+          </div>
+        ` : ''}
+
         ${app.locType === 'Client Site' ? `
           <div class="m-fld">
             <label>Search Authorized Client (Client ID or Name)</label>
@@ -445,6 +463,64 @@
     `;
   }
 
+  function renderRequest() {
+    const b = app.boot;
+    const clients = (b && b.clients) || [];
+    const list = app.myWlrs || [];
+    return `
+      <div class="m-card">
+        <h2>Work Location Request</h2>
+        <p class="m-meta" style="margin:0 0 10px">Request approval before working at a <b>Client Site</b> or <b>Other Authorized Location</b>.</p>
+        <form id="mWlrForm">
+          <div class="m-fld">
+            <label>Work Location Type</label>
+            <select id="mw_loc">
+              <option value="Client Site">Client Site</option>
+              <option value="Other Authorized Location">Other Authorized Location</option>
+            </select>
+          </div>
+          <div class="m-fld">
+            <label>Assignment Category</label>
+            <select id="mw_cat">
+              <option value="Audit Assignment">Audit Assignment (→ Momina)</option>
+              <option value="Advisory Assignment">Advisory Assignment (→ Aitzaz)</option>
+              <option value="Other / General">Other / General (→ Khalid / Tanveer)</option>
+            </select>
+          </div>
+          <div class="m-fld">
+            <label>Date (PKT)</label>
+            <input type="date" id="mw_date" value="${esc(b.serverPktDate)}" required>
+          </div>
+          <div class="m-fld" id="mwClientBox">
+            <label>Client (Required for Client Site)</label>
+            <select id="mw_client">
+              <option value="">— Select Authorized Client —</option>
+              ${clients.slice(0, 120).map(c => `<option value="${esc(c.id)}">${esc(c.code)} — ${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="m-fld">
+            <label>Reason / Site Details</label>
+            <textarea id="mw_reason" rows="2" required placeholder="State assignment or site location..."></textarea>
+          </div>
+          <button type="submit" class="m-btn primary" ${app.busy ? 'disabled' : ''}>${app.busy ? 'Submitting...' : 'Submit Work Location Request'}</button>
+        </form>
+      </div>
+      <div class="m-card">
+        <h3>My Requests (${list.length})</h3>
+        ${list.slice(0, 10).map(r => `
+          <div class="m-row" style="flex-direction:column;align-items:stretch">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <b>${esc(r.requestDate)} · ${esc(r.workLocationType)}</b>
+              <span class="m-pill ${r.status === 'Approved' ? 'good' : (r.status === 'Rejected' ? 'err' : 'warn')}">${esc(r.status)}</span>
+            </div>
+            <div class="m-meta">${esc(r.assignmentCategory)}${r.clientName ? ' · ' + esc(r.clientName) : ''}</div>
+            <div class="m-meta">Routed to: ${esc((Array.isArray(r.routedApproverNames) ? r.routedApproverNames : [r.routedApproverNames]).filter(Boolean).join(' / '))}</div>
+          </div>
+        `).join('') || '<div class="m-meta">No work location requests yet.</div>'}
+      </div>
+    `;
+  }
+
   function renderHistory() {
     const hist = (app.boot && app.boot.recentHistory) || [];
     return `
@@ -474,6 +550,7 @@
     }
     const content = app.view === 'checkin' ? renderCheckIn()
                   : app.view === 'checkout' ? renderCheckOut()
+                  : app.view === 'request' ? renderRequest()
                   : app.view === 'history' ? renderHistory()
                   : renderHome();
     root.innerHTML = `
@@ -492,6 +569,7 @@
         <button class="${app.view === 'home' ? 'on' : ''}" data-mact="nav" data-arg="home">Home</button>
         <button class="${app.view === 'checkin' ? 'on' : ''}" data-mact="nav" data-arg="checkin">Check In</button>
         <button class="${app.view === 'checkout' ? 'on' : ''}" data-mact="nav" data-arg="checkout">Check Out</button>
+        <button class="${app.view === 'request' ? 'on' : ''}" data-mact="nav" data-arg="request">Request</button>
         <button class="${app.view === 'history' ? 'on' : ''}" data-mact="nav" data-arg="history">History</button>
       </div>
     `;
@@ -540,6 +618,33 @@
     }
     const loc = document.getElementById('mLocType');
     if (loc) loc.addEventListener('change', (e) => { app.locType = e.target.value; render(); });
+    const ac = document.getElementById('mAssignCat');
+    if (ac) ac.addEventListener('change', (e) => { app.assignCat = e.target.value; });
+    const mwLoc = document.getElementById('mw_loc');
+    if (mwLoc) mwLoc.addEventListener('change', () => { const b = document.getElementById('mwClientBox'); if (b) b.hidden = (mwLoc.value !== 'Client Site'); });
+    const mwForm = document.getElementById('mWlrForm');
+    if (mwForm) {
+      mwForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          workLocationType: document.getElementById('mw_loc').value,
+          assignmentCategory: document.getElementById('mw_cat').value,
+          requestDate: document.getElementById('mw_date').value,
+          clientId: document.getElementById('mw_client').value,
+          reason: document.getElementById('mw_reason').value.trim()
+        };
+        app.busy = true; app.msg = null; render();
+        try {
+          const r = await api('/api/location-requests', { method: 'POST', body: JSON.stringify(payload) });
+          const names = (Array.isArray(r.request.routedApproverNames) ? r.request.routedApproverNames : [r.request.routedApproverNames]).filter(Boolean).join(' / ');
+          app.msg = { type: 'good', text: `Request ${r.request.requestId} sent to ${names}.` };
+          app.busy = false;
+          await loadBootstrap();
+        } catch (err) {
+          app.busy = false; app.msg = { type: 'err', text: err.message }; render();
+        }
+      });
+    }
     const vm = document.getElementById('mVerMethod');
     if (vm) vm.addEventListener('change', (e) => { stopCamera(); app.verMethod = e.target.value; render(); });
     const cs = document.getElementById('mClientSearch');

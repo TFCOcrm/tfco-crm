@@ -4222,8 +4222,16 @@ try {
 
                 if ($Path -eq "/api/attendance/records" -and $Method -eq "GET") {
                     $canAll = Test-CanViewAllAttendance $user
+                    $isSup  = ($user.role -eq "Supervisor")
                     $recs = @($db.attendanceRecords)
-                    if (-not $canAll) { $recs = @($recs | Where-Object { $_.employeeId -eq $user.id }) }
+                    if (-not $canAll) {
+                        if ($isSup) {
+                            $routedReqIds = @($db.workLocationRequests | Where-Object { @($_.routedApproverIds) -contains $user.id } | Select-Object -ExpandProperty requestId)
+                            $recs = @($recs | Where-Object { $_.employeeId -eq $user.id -or ($_.locationRequestId -and ($routedReqIds -contains $_.locationRequestId)) })
+                        } else {
+                            $recs = @($recs | Where-Object { $_.employeeId -eq $user.id })
+                        }
+                    }
                     $fDate = [string]$Req.QueryString["date"]
                     $fEmp  = [string]$Req.QueryString["employeeId"]
                     $fDept = [string]$Req.QueryString["department"]
@@ -4231,13 +4239,66 @@ try {
                     $fStat = [string]$Req.QueryString["status"]
                     $fAppr = [string]$Req.QueryString["approval"]
                     if ($fDate) { $recs = @($recs | Where-Object { $_.attendanceDate -eq $fDate }) }
-                    if ($fEmp -and $canAll) { $recs = @($recs | Where-Object { $_.employeeId -eq $fEmp }) }
+                    if ($fEmp -and ($canAll -or $isSup)) { $recs = @($recs | Where-Object { $_.employeeId -eq $fEmp }) }
                     if ($fDept) { $recs = @($recs | Where-Object { $_.department -eq $fDept }) }
                     if ($fLoc)  { $recs = @($recs | Where-Object { $_.workLocationType -eq $fLoc }) }
                     if ($fStat) { $recs = @($recs | Where-Object { $_.attendanceStatus -eq $fStat }) }
                     if ($fAppr) { $recs = @($recs | Where-Object { $_.approvalStatus -eq $fAppr }) }
                     $recs = @($recs | Sort-Object checkInTimeUtc -Descending)
-                    Send-Json $Res 200 (ConvertTo-Json @{ canReview=(Test-CanReviewAttendance $user); canViewAll=$canAll; count=$recs.Count; records=$recs } -Depth 10)
+                    Send-Json $Res 200 (ConvertTo-Json @{ canReview=(Test-CanReviewAttendance $user); canViewAll=$canAll; isSupervisor=$isSup; count=$recs.Count; records=$recs } -Depth 10)
+                    continue
+                }
+
+                # --- WORK LOCATION REQUESTS & HIERARCHICAL APPROVAL ROUTING ---
+                if ($Path -eq "/api/location-requests" -and $Method -eq "GET") {
+                    $allWlrs = @($db.workLocationRequests | Sort-Object createdAtUtc -Descending)
+                    $myReqs  = @($allWlrs | Where-Object { $_.employeeId -eq $user.id })
+                    $pendApp = @($allWlrs | Where-Object { @($_.routedApproverIds) -contains $user.id -and $_.employeeId -ne $user.id -and $_.status -eq "Pending Approval" })
+                    $decidedByMe = @($allWlrs | Where-Object { @($_.routedApproverIds) -contains $user.id -and $_.employeeId -ne $user.id -and $_.status -ne "Pending Approval" } | Select-Object -First 30)
+                    $canAll  = Test-CanViewAllAttendance $user
+                    $map     = Get-LocationApproverMap $db
+                    $isApprover = ($user.id -eq $map.auditSupervisorId) -or ($user.id -eq $map.advisorySupervisorId) -or (@($map.directorPartnerIds) -contains $user.id) -or ($user.role -eq "Administrator")
+                    $outWlr = [PSCustomObject]@{
+                        isApprover        = $isApprover
+                        canViewAll        = $canAll
+                        myRequests        = $myReqs
+                        pendingApprovals  = $pendApp
+                        decidedByMe       = $decidedByMe
+                        allRequests       = if ($canAll) { $allWlrs } else { @() }
+                        approverGuide     = [PSCustomObject]@{
+                            auditSupervisor    = Get-UserNameById $db $map.auditSupervisorId
+                            advisorySupervisor = Get-UserNameById $db $map.advisorySupervisorId
+                            directorsPartners  = @($map.directorPartnerIds | ForEach-Object { Get-UserNameById $db $_ })
+                        }
+                    }
+                    Send-Json $Res 200 ($outWlr | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -eq "/api/location-requests" -and $Method -eq "POST") {
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $wlrRes = New-WorkLocationRequest $body $db $user $false
+                    if ($wlrRes.error) {
+                        $sc = if ($wlrRes.code) { [int]$wlrRes.code } else { 400 }
+                        Send-Json $Res $sc (ConvertTo-Json @{ error=$wlrRes.error } -Depth 6)
+                        continue
+                    }
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 ($wlrRes | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -match '^/api/location-requests/([^/]+)/decide$' -and $Method -eq "POST") {
+                    $rid = [Uri]::UnescapeDataString($Matches[1])
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $decRes = Invoke-WorkLocationDecision $rid $body $db $user
+                    if ($decRes.error) {
+                        $sc = if ($decRes.code) { [int]$decRes.code } else { 400 }
+                        Send-Json $Res $sc (ConvertTo-Json @{ error=$decRes.error } -Depth 6)
+                        continue
+                    }
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 ($decRes | ConvertTo-Json -Depth 10)
                     continue
                 }
 

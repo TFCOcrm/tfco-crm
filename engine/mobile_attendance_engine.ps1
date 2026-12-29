@@ -61,10 +61,189 @@ function Get-MobileConfig($db) {
         receptionQrToken      = if ($c -and $c.receptionQrToken) { [string]$c.receptionQrToken } else { "TFCO-OFFICE-QR-2026" }
         requireOfficeRouterIp = if ($c -and $c.PSObject.Properties.Name -contains 'requireOfficeRouterIp') { [bool]$c.requireOfficeRouterIp } else { $false }
         officeRouterIps       = if ($c -and $c.officeRouterIps) { @($c.officeRouterIps | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }) } else { @() }
+        locationApprovers     = if ($c -and $c.PSObject.Properties.Name -contains 'locationApprovers' -and $null -ne $c.locationApprovers) { $c.locationApprovers } else {
+            [PSCustomObject]@{
+                auditSupervisorId    = "usr-acat02"
+                advisorySupervisorId = "usr-acat04"
+                directorPartnerIds   = @("usr-d01","usr-p01")
+            }
+        }
         releaseHistory        = if ($c -and $c.releaseHistory) { @($c.releaseHistory) } else { @([PSCustomObject]@{ version="1.0.0"; date="2026-12-28"; notes="Initial release: GPS-first attendance, live camera verification, office & client-site check-in/out, HR verification." }) }
         updatedAt             = if ($c -and $c.updatedAt) { [string]$c.updatedAt } else { "" }
         updatedBy             = if ($c -and $c.updatedBy) { [string]$c.updatedBy } else { "" }
     }
+}
+
+function Get-LocationApproverMap($db) {
+    $cfg = Get-MobileConfig $db
+    $m = $cfg.locationApprovers
+    $audId = if ($m -and $m.auditSupervisorId) { [string]$m.auditSupervisorId } else { "usr-acat02" }
+    $advId = if ($m -and $m.advisorySupervisorId) { [string]$m.advisorySupervisorId } else { "usr-acat04" }
+    $dpIds = if ($m -and $m.directorPartnerIds) { @($m.directorPartnerIds | ForEach-Object { [string]$_ } | Where-Object { $_ -ne "" }) } else { @("usr-d01","usr-p01") }
+    return [PSCustomObject]@{
+        auditSupervisorId    = $audId
+        advisorySupervisorId = $advId
+        directorPartnerIds   = $dpIds
+    }
+}
+
+function Get-UserNameById($db, [string]$uid) {
+    $u = @($db.users | Where-Object { $_.id -eq $uid }) | Select-Object -First 1
+    if ($null -ne $u) { return [string]$u.fullName }
+    return $uid
+}
+
+function Resolve-LocationApprovers($requester, [string]$assignmentCategory, $db) {
+    $map = Get-LocationApproverMap $db
+    $cat = if ($assignmentCategory -in @("Audit Assignment","Advisory Assignment","Other / General")) { $assignmentCategory } else { "Other / General" }
+    $isSup = ($requester.id -eq $map.auditSupervisorId) -or ($requester.id -eq $map.advisorySupervisorId) -or ($requester.role -eq "Supervisor")
+
+    $rawIds = @()
+    $routeLabel = ""
+    if ($isSup) {
+        $rawIds = @($map.directorPartnerIds)
+        $routeLabel = "Supervisor Request -> Director / Partner"
+    } elseif ($cat -eq "Audit Assignment") {
+        $rawIds = @($map.auditSupervisorId)
+        $routeLabel = "Audit Assignment -> Supervisor 1 (Momina)"
+    } elseif ($cat -eq "Advisory Assignment") {
+        $rawIds = @($map.advisorySupervisorId)
+        $routeLabel = "Advisory Assignment -> Supervisor 2 (Aitezaz)"
+    } else {
+        $rawIds = @($map.directorPartnerIds)
+        $routeLabel = "Other Staff / General -> Director / Partner"
+    }
+
+    # Strictly prevent self-approval!
+    $finalIds = @($rawIds | Where-Object { $_ -ne $requester.id -and -not [string]::IsNullOrWhiteSpace($_) } | Select-Object -Unique)
+    if ($finalIds.Count -eq 0) {
+        $finalIds = @($map.directorPartnerIds | Where-Object { $_ -ne $requester.id } | Select-Object -Unique)
+    }
+    $names = @($finalIds | ForEach-Object { Get-UserNameById $db $_ })
+    return [PSCustomObject]@{
+        approverIds   = $finalIds
+        approverNames = $names
+        routeLabel    = $routeLabel
+    }
+}
+
+function New-WorkLocationRequest($body, $db, $user, [bool]$autoFromCheckIn = $false) {
+    $now = Get-PktNow
+    $locType = if ($body.workLocationType -in @("Client Site","Other Authorized Location")) { [string]$body.workLocationType } else { "" }
+    if ([string]::IsNullOrWhiteSpace($locType)) {
+        return [PSCustomObject]@{ error="Work Location Request applies to 'Client Site' or 'Other Authorized Location'."; code=400 }
+    }
+    $cat = if ($body.assignmentCategory -in @("Audit Assignment","Advisory Assignment","Other / General")) { [string]$body.assignmentCategory } else { "Other / General" }
+    $reqDate = if ($body.requestDate -and [string]$body.requestDate -match '^\d{4}-\d{2}-\d{2}$') { [string]$body.requestDate } else { $now.pktDate }
+    $endDate = if ($body.endDate -and [string]$body.endDate -match '^\d{4}-\d{2}-\d{2}$') { [string]$body.endDate } else { $reqDate }
+    $reason = if ($body.reason) { ([string]$body.reason).Trim() } elseif ($body.explanation) { ([string]$body.explanation).Trim() } else { "" }
+    $siteAddr = if ($body.siteAddress) { ([string]$body.siteAddress).Trim() } else { "" }
+
+    $clientId = ""; $clientCode = ""; $clientName = ""; $engId = ""; $engTitle = ""
+    if ($locType -eq "Client Site") {
+        $cid = ([string]$body.clientId).Trim()
+        if ([string]::IsNullOrWhiteSpace($cid)) { return [PSCustomObject]@{ error="Please select a client for a Client Site request."; code=400 } }
+        $cl = @($db.clients | Where-Object { $_.id -eq $cid }) | Select-Object -First 1
+        if ($null -eq $cl) { return [PSCustomObject]@{ error="Selected client not found."; code=404 } }
+        $perm = Get-UserAiScope $user
+        $isAuth = $perm.canAllClients -or ($cl.assignedEmployee -eq $user.id) -or ($cl.assignedEmployee -eq $user.fullName) -or ($cl.manager -eq $user.fullName)
+        if (-not $isAuth) { return [PSCustomObject]@{ error="Access denied: You are not authorized for this client."; code=403 } }
+        $clientId = [string]$cl.id
+        $clientCode = if ($cl.code) { [string]$cl.code } else { $clientId }
+        $clientName = [string]$cl.name
+        if ($body.engagementId) {
+            $e = @($db.engagements | Where-Object { $_.id -eq [string]$body.engagementId -and $_.clientId -eq $clientId }) | Select-Object -First 1
+            if ($null -ne $e) { $engId = [string]$e.id; $engTitle = [string]$e.serviceType }
+        }
+    }
+
+    $routing = Resolve-LocationApprovers $user $cat $db
+    $rid = "WLR-" + $now.pktObj.ToString("yyyyMMdd") + "-" + (Get-Random -Minimum 1000 -Maximum 9999)
+    $wlr = [PSCustomObject]@{
+        requestId           = $rid
+        employeeId          = [string]$user.id
+        staffId             = if ($user.staffId) { [string]$user.staffId } else { [string]$user.username }
+        employeeName        = [string]$user.fullName
+        employeeRole        = [string]$user.role
+        department          = if ($user.department) { [string]$user.department } else { "" }
+        requestDate         = $reqDate
+        endDate             = $endDate
+        workLocationType    = $locType
+        assignmentCategory  = $cat
+        clientId            = $clientId
+        clientCode          = $clientCode
+        clientName          = $clientName
+        engagementId        = $engId
+        engagementTitle     = $engTitle
+        siteAddress         = $siteAddr
+        reason              = if ($reason) { $reason } elseif ($autoFromCheckIn) { "Auto-created from mobile Check-In" } else { "" }
+        routedApproverIds   = @($routing.approverIds)
+        routedApproverNames = @($routing.approverNames)
+        routeLabel          = $routing.routeLabel
+        status              = "Pending Approval"
+        decisionBy          = ""
+        decisionById        = ""
+        decisionAtUtc       = ""
+        decisionAtPkt       = ""
+        decisionRemarks     = ""
+        autoFromCheckIn     = $autoFromCheckIn
+        createdAtUtc        = $now.utcIso
+        createdAtPkt        = $now.pktFull
+        updatedAtUtc        = $now.utcIso
+    }
+
+    $list = New-Object System.Collections.ArrayList
+    foreach ($x in @($db.workLocationRequests)) { if ($null -ne $x) { [void]$list.Add($x) } }
+    [void]$list.Add($wlr)
+    $db | Add-Member -NotePropertyName "workLocationRequests" -NotePropertyValue $list.ToArray() -Force
+    $db.updatedAt = $now.utcIso
+    Add-AuditLog $db $user "WORK_LOCATION_REQUEST_CREATED" "workLocationRequest" $rid "Submitted $locType ($cat) for $reqDate -> Routed to: $($routing.approverNames -join ', ')"
+    return [PSCustomObject]@{ ok=$true; request=$wlr }
+}
+
+function Invoke-WorkLocationDecision([string]$reqId, $body, $db, $user) {
+    $now = Get-PktNow
+    $wlr = @($db.workLocationRequests | Where-Object { $_.requestId -eq $reqId }) | Select-Object -First 1
+    if ($null -eq $wlr) { return [PSCustomObject]@{ error="Work Location Request not found."; code=404 } }
+
+    # Strictly prevent self-approval!
+    if ($wlr.employeeId -eq $user.id) {
+        return [PSCustomObject]@{ error="Self-approval is strictly prohibited. Your request must be approved by $($wlr.routedApproverNames -join ' or ')."; code=403 }
+    }
+    $allowedApprovers = @($wlr.routedApproverIds | ForEach-Object { [string]$_ })
+    if (($allowedApprovers -notcontains $user.id) -and ($user.role -ne "Administrator")) {
+        return [PSCustomObject]@{ error="Permission denied: This request is routed exclusively to $($wlr.routedApproverNames -join ' or ')."; code=403 }
+    }
+
+    $dec = if ($body.decision -in @("Approved","Rejected")) { [string]$body.decision } else { "" }
+    if ([string]::IsNullOrWhiteSpace($dec)) { return [PSCustomObject]@{ error="Decision must be 'Approved' or 'Rejected'."; code=400 } }
+    $rem = if ($body.remarks) { ([string]$body.remarks).Trim() } else { "" }
+    if ($dec -eq "Rejected" -and [string]::IsNullOrWhiteSpace($rem)) {
+        return [PSCustomObject]@{ error="Remarks are required when rejecting a Work Location Request."; code=400 }
+    }
+
+    $wlr | Add-Member -NotePropertyName "status"          -NotePropertyValue $dec -Force
+    $wlr | Add-Member -NotePropertyName "decisionBy"      -NotePropertyValue $user.fullName -Force
+    $wlr | Add-Member -NotePropertyName "decisionById"    -NotePropertyValue $user.id -Force
+    $wlr | Add-Member -NotePropertyName "decisionAtUtc"   -NotePropertyValue $now.utcIso -Force
+    $wlr | Add-Member -NotePropertyName "decisionAtPkt"   -NotePropertyValue $now.pktFull -Force
+    $wlr | Add-Member -NotePropertyName "decisionRemarks" -NotePropertyValue $rem -Force
+    $wlr | Add-Member -NotePropertyName "updatedAtUtc"    -NotePropertyValue $now.utcIso -Force
+
+    # Sync decision to any linked attendance records!
+    foreach ($att in @($db.attendanceRecords | Where-Object { $_.locationRequestId -eq $reqId })) {
+        $att | Add-Member -NotePropertyName "locationRequestStatus" -NotePropertyValue $dec -Force
+        $att | Add-Member -NotePropertyName "locationApprovedBy"    -NotePropertyValue $user.fullName -Force
+        if ($dec -eq "Rejected") {
+            $att | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue "Rejected" -Force
+            $att | Add-Member -NotePropertyName "hrRemarks"      -NotePropertyValue "Work Location Request rejected by $($user.fullName): $rem" -Force
+        }
+        $att | Add-Member -NotePropertyName "updatedAt" -NotePropertyValue $now.utcIso -Force
+    }
+
+    $db.updatedAt = $now.utcIso
+    Add-AuditLog $db $user "WORK_LOCATION_REQUEST_$($dec.ToUpper())" "workLocationRequest" $reqId "$dec request for $($wlr.employeeName) ($($wlr.workLocationType)): $rem"
+    return [PSCustomObject]@{ ok=$true; request=$wlr }
 }
 
 function Test-CanReviewAttendance($user) {
@@ -290,6 +469,38 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir, [string]$
     if ($routerMatched -eq $true) { $wayChecks += "WiFi:OK" } elseif ($routerMatched -eq $false) { $wayChecks += "WiFi:MISMATCH" }
     $fourWaySummary = ($wayChecks -join " | ")
 
+    # Link existing Approved Work Location Request OR auto-create Pending Approval Request for Client Site / Other Authorized Location!
+    $wlrId = ""; $wlrStatus = ""; $wlrApprovedBy = ""; $wlrCat = if ($body.assignmentCategory) { [string]$body.assignmentCategory } else { "Other / General" }
+    if ($locType -in @("Client Site","Other Authorized Location")) {
+        $matchedWlr = @($db.workLocationRequests | Where-Object {
+            $_.employeeId -eq $user.id -and $_.status -eq "Approved" -and $_.workLocationType -eq $locType -and
+            $now.pktDate -ge $_.requestDate -and $now.pktDate -le $(if ($_.endDate) { $_.endDate } else { $_.requestDate }) -and
+            ($locType -ne "Client Site" -or $_.clientId -eq $clientId)
+        } | Sort-Object @{Expression={ if ($_.assignmentCategory -eq $wlrCat) { 0 } else { 1 } }}, @{Expression='createdAtUtc';Descending=$true}) | Select-Object -First 1
+
+        if ($null -ne $matchedWlr) {
+            $wlrId = [string]$matchedWlr.requestId
+            $wlrStatus = "Approved"
+            $wlrApprovedBy = [string]$matchedWlr.decisionBy
+            $wlrCat = [string]$matchedWlr.assignmentCategory
+        } else {
+            $autoReq = New-WorkLocationRequest ([PSCustomObject]@{
+                workLocationType   = $locType
+                assignmentCategory = $wlrCat
+                clientId           = $clientId
+                engagementId       = $engId
+                requestDate        = $now.pktDate
+                explanation        = $explanation
+            }) $db $user $true
+            if ($autoReq.ok -and $autoReq.request) {
+                $wlrId = [string]$autoReq.request.requestId
+                $wlrStatus = "Pending Approval"
+                [void]$flags.Add("Work Location Request $wlrId Pending Approval ($($autoReq.request.routedApproverNames -join ' / '))")
+                $approvalStatus = "Pending Verification"
+            }
+        }
+    }
+
     $rec = [PSCustomObject]@{
         attendanceId        = $attId
         requestId           = $clientReqId
@@ -330,6 +541,10 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir, [string]$
         receptionQrVerified = $qrMatched
         routerIpMatched     = $routerMatched
         fourWaySummary      = $fourWaySummary
+        locationRequestId   = $wlrId
+        locationRequestStatus = $wlrStatus
+        locationApprovedBy  = $wlrApprovedBy
+        assignmentCategory  = $wlrCat
         flags               = @($flags)
         explanation         = $explanation
         attendanceStatus    = $attendanceStatus

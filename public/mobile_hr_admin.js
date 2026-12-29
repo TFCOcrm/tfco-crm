@@ -14,7 +14,9 @@ window.TFCO_MOBILE_CRM = (function () {
     attLoc: '',
     attStatus: '',
     attAppr: '',
-    lastRecords: []
+    attSubTab: '', // 'monitor' | 'request' | 'approvals'
+    lastRecords: [],
+    wlrData: null
   };
 
   // =========================================================================
@@ -247,12 +249,14 @@ window.TFCO_MOBILE_CRM = (function () {
   }
 
   // =========================================================================
-  // 2. STAFF & HR -> ATTENDANCE MONITORING & VERIFICATION
+  // 2. STAFF & HR -> ATTENDANCE MONITORING, WORK LOCATION REQUEST & APPROVALS
   // =========================================================================
+  function toArr(v) { return Array.isArray(v) ? v : (v ? [v] : []); }
+
   async function renderHrAttendance() {
     const host = document.getElementById('hrAttendanceView');
     if (!host) return;
-    host.innerHTML = `<div class="body"><div class="meta">Loading attendance data...</div></div>`;
+    host.innerHTML = `<div class="body"><div class="meta">Loading attendance &amp; work location requests...</div></div>`;
 
     const qs = new URLSearchParams();
     if (ui.attDate) qs.set('date', ui.attDate);
@@ -262,9 +266,10 @@ window.TFCO_MOBILE_CRM = (function () {
     if (ui.attStatus) qs.set('status', ui.attStatus);
     if (ui.attAppr) qs.set('approval', ui.attAppr);
 
-    let recData, sumData = null;
+    let recData, sumData = null, wlrData;
     try {
       recData = await api('/api/attendance/records?' + qs.toString());
+      wlrData = await api('/api/location-requests');
       if (recData.canViewAll) {
         sumData = await api('/api/attendance/summary?date=' + encodeURIComponent(ui.attDate || ''));
       }
@@ -273,23 +278,189 @@ window.TFCO_MOBILE_CRM = (function () {
       return;
     }
 
-    ui.lastRecords = Array.isArray(recData.records) ? recData.records : (recData.records ? [recData.records] : []);
+    ui.lastRecords = toArr(recData.records);
+    wlrData.myRequests = toArr(wlrData.myRequests);
+    wlrData.pendingApprovals = toArr(wlrData.pendingApprovals);
+    wlrData.decidedByMe = toArr(wlrData.decidedByMe);
+    wlrData.allRequests = toArr(wlrData.allRequests);
+    ui.wlrData = wlrData;
+
+    // Default subtab by role: HR/Management -> Attendance Monitoring; General Staff -> Work Location Request!
+    if (!ui.attSubTab) {
+      ui.attSubTab = recData.canViewAll ? 'monitor' : (wlrData.pendingApprovals.length > 0 ? 'approvals' : 'request');
+    }
+    if (ui.attSubTab === 'approvals' && !wlrData.isApprover && !recData.canViewAll) ui.attSubTab = 'request';
+
     const users = (state.db && state.db.users) || [];
     const depts = [...new Set(users.map(u => u.department).filter(Boolean))];
+    const pendCount = wlrData.pendingApprovals.length;
 
     host.innerHTML = `
       <div class="panel-head">
         <div>
-          <h2>Staff Attendance Monitoring (PKT)</h2>
-          <div class="sub">${recData.canViewAll ? 'Centralized HR & Management attendance tracking, geofence verification, and exception review.' : 'Your personal mobile attendance history.'}</div>
+          <h2>${recData.canViewAll ? 'Staff Attendance Monitoring &amp; Work Location Requests (PKT)' : (recData.isSupervisor ? 'Team Attendance &amp; Work Location Requests (PKT)' : 'My Attendance &amp; Work Location Request (PKT)')}</h2>
+          <div class="sub">${recData.canViewAll ? 'Firm-wide HR attendance tracking, 4-way office verification, and hierarchical work location approvals.' : 'Submit Client Site / Other Authorized Location requests and view your attendance records.'}</div>
         </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap">
-          <a href="/mobile/" target="_blank" class="btn small primary" style="text-decoration:none">Open TFCO Mobile</a>
-          <button type="button" class="btn small" id="attExportCsvBtn">Export CSV</button>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+          <button type="button" class="btn small ${ui.attSubTab === 'request' ? 'primary' : ''}" data-act="att-subtab" data-arg="request">Work Location Request</button>
+          ${(wlrData.isApprover || recData.canViewAll) ? `<button type="button" class="btn small ${ui.attSubTab === 'approvals' ? 'primary' : ''}" data-act="att-subtab" data-arg="approvals">${wlrData.isApprover ? `Pending Approvals (${pendCount})` : 'All Location Requests'}</button>` : ''}
+          <button type="button" class="btn small ${ui.attSubTab === 'monitor' ? 'primary' : ''}" data-act="att-subtab" data-arg="monitor">${recData.canViewAll ? 'Attendance Monitoring' : (recData.isSupervisor ? 'My &amp; Team Attendance' : 'My Attendance')}</button>
+          <a href="/mobile/" target="_blank" class="btn small" style="text-decoration:none">Open TFCO Mobile</a>
+          ${ui.attSubTab === 'monitor' ? `<button type="button" class="btn small" id="attExportCsvBtn">Export CSV</button>` : ''}
           <button type="button" class="btn small" id="attRefreshBtn">Refresh</button>
         </div>
       </div>
-      <div class="body">
+      <div class="body" id="attSubBody"></div>
+    `;
+
+    document.getElementById('attRefreshBtn').addEventListener('click', renderHrAttendance);
+    const expBtn = document.getElementById('attExportCsvBtn');
+    if (expBtn) expBtn.addEventListener('click', exportAttendanceCsv);
+
+    if (ui.attSubTab === 'request') renderWorkLocationRequestTab(wlrData);
+    else if (ui.attSubTab === 'approvals') renderWorkLocationApprovalsTab(wlrData, recData.canViewAll);
+    else renderAttendanceMonitorTab(recData, sumData, users, depts);
+  }
+
+  function renderWorkLocationRequestTab(wlrData) {
+    const body = document.getElementById('attSubBody');
+    if (!body) return;
+    const clients = (state.db && state.db.clients) || [];
+    const guide = wlrData.approverGuide || {};
+    const dpNames = toArr(guide.directorsPartners).join(' or ') || 'Khalid or Tanveer';
+    const isSup = state.user && state.user.role === 'Supervisor';
+
+    body.innerHTML = `
+      <div class="banner" style="margin-bottom:12px">
+        <b>Work Location Request Routing:</b>
+        Audit Assignment → <b>${esc(guide.auditSupervisor || 'Momina')}</b> ·
+        Advisory Assignment → <b>${esc(guide.advisorySupervisor || 'Aitzaz')}</b> ·
+        Supervisors &amp; Other Staff → <b>${esc(dpNames)}</b>.
+        ${isSup ? ' <i>(As a Supervisor, your own requests are automatically routed to ' + esc(dpNames) + '.)</i>' : ''}
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;align-items:start">
+        <div class="card" style="padding:14px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
+          <h3 style="margin-top:0">Submit New Work Location Request</h3>
+          <form id="wlrForm">
+            <div class="grid">
+              <div class="fld">
+                <label>Work Location Type</label>
+                <select id="wlr_loc" required>
+                  <option value="Client Site">Client Site</option>
+                  <option value="Other Authorized Location">Other Authorized Location</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>Assignment Category</label>
+                <select id="wlr_cat" required>
+                  <option value="Audit Assignment">Audit Assignment (${isSup ? '→ ' + esc(dpNames) : '→ Supervisor 1: Momina'})</option>
+                  <option value="Advisory Assignment">Advisory Assignment (${isSup ? '→ ' + esc(dpNames) : '→ Supervisor 2: Aitzaz'})</option>
+                  <option value="Other / General">Other / General Staff (→ ${esc(dpNames)})</option>
+                </select>
+              </div>
+              <div class="fld"><label>From Date (PKT)</label><input type="date" id="wlr_date" value="${esc(ui.attDate)}" required></div>
+              <div class="fld"><label>To Date (Optional)</label><input type="date" id="wlr_end" value="${esc(ui.attDate)}"></div>
+            </div>
+            <div class="fld" id="wlrClientWrap" style="margin-top:8px">
+              <label>Authorized Client (Required for Client Site)</label>
+              <select id="wlr_client">
+                <option value="">— Select Client —</option>
+                ${clients.map(c => `<option value="${esc(c.id)}">${esc(c.code || c.id)} — ${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+            <div class="fld" style="margin-top:8px"><label>Site Address / Location Detail</label><input type="text" id="wlr_addr" placeholder="e.g., Client Head Office, Blue Area Islamabad"></div>
+            <div class="fld" style="margin-top:8px"><label>Reason / Purpose</label><textarea id="wlr_reason" rows="2" required placeholder="Briefly state the assignment or reason for working outside TFCO Office..."></textarea></div>
+            <div style="margin-top:10px"><button type="submit" class="btn primary">Submit Work Location Request</button></div>
+          </form>
+        </div>
+
+        <div>
+          <h3 style="margin-top:0">My Work Location Requests (${wlrData.myRequests.length})</h3>
+          <div class="scroll"><table class="tbl">
+            <thead><tr><th>ID &amp; Date</th><th>Location &amp; Category</th><th>Routed To</th><th>Status &amp; Remarks</th></tr></thead>
+            <tbody>${wlrData.myRequests.map(r => `<tr>
+              <td class="mono"><b>${esc(r.requestId)}</b><div class="meta">${esc(r.requestDate)}${r.endDate && r.endDate !== r.requestDate ? ' → ' + esc(r.endDate) : ''}</div></td>
+              <td><b>${esc(r.workLocationType)}</b><div class="meta">${esc(r.assignmentCategory)}${r.clientName ? ' · ' + esc(r.clientName) : ''}</div></td>
+              <td class="meta">${esc(toArr(r.routedApproverNames).join(' / '))}</td>
+              <td>
+                <span class="pill ${r.status === 'Approved' ? 'good' : (r.status === 'Rejected' ? 'err' : 'warn')}">${esc(r.status)}</span>
+                ${r.decisionBy ? `<div class="meta">By ${esc(r.decisionBy)}</div>` : ''}
+                ${r.decisionRemarks ? `<div class="meta">"${esc(r.decisionRemarks)}"</div>` : ''}
+              </td>
+            </tr>`).join('') || '<tr><td colspan="4" class="empty">No work location requests submitted yet.</td></tr>'}</tbody>
+          </table></div>
+        </div>
+      </div>
+    `;
+
+    const locSel = document.getElementById('wlr_loc');
+    const clWrap = document.getElementById('wlrClientWrap');
+    locSel.addEventListener('change', () => { clWrap.hidden = (locSel.value !== 'Client Site'); });
+
+    document.getElementById('wlrForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api('/api/location-requests', {
+          method: 'POST',
+          body: JSON.stringify({
+            workLocationType: document.getElementById('wlr_loc').value,
+            assignmentCategory: document.getElementById('wlr_cat').value,
+            requestDate: document.getElementById('wlr_date').value,
+            endDate: document.getElementById('wlr_end').value,
+            clientId: document.getElementById('wlr_client').value,
+            siteAddress: document.getElementById('wlr_addr').value.trim(),
+            reason: document.getElementById('wlr_reason').value.trim()
+          })
+        });
+        const routed = toArr(res.request && res.request.routedApproverNames).join(' / ');
+        showToast(`Request ${res.request.requestId} submitted & routed to ${routed}.`);
+        renderHrAttendance();
+      } catch (err) { showToast(err.message || 'Could not submit request.', true); }
+    });
+  }
+
+  function renderWorkLocationApprovalsTab(wlrData, canViewAll) {
+    const body = document.getElementById('attSubBody');
+    if (!body) return;
+    body.innerHTML = `
+      ${wlrData.isApprover ? `
+        <h3 style="margin-top:0">Pending Work Location Approvals Routed to You (${wlrData.pendingApprovals.length})</h3>
+        <div class="scroll" style="margin-bottom:18px"><table class="tbl">
+          <thead><tr><th>Request ID &amp; Date</th><th>Employee</th><th>Location &amp; Client</th><th>Category &amp; Reason</th><th>Action</th></tr></thead>
+          <tbody>${wlrData.pendingApprovals.map(r => `<tr>
+            <td class="mono"><b>${esc(r.requestId)}</b><div class="meta">${esc(r.requestDate)}${r.endDate && r.endDate !== r.requestDate ? ' → ' + esc(r.endDate) : ''}</div></td>
+            <td><b>${esc(r.employeeName)}</b><div class="meta">${esc(r.staffId)} · ${esc(r.employeeRole)}</div></td>
+            <td><b>${esc(r.workLocationType)}</b>${r.clientName ? `<div class="meta">${esc(r.clientCode)} — ${esc(r.clientName)}</div>` : ''}${r.siteAddress ? `<div class="meta">${esc(r.siteAddress)}</div>` : ''}</td>
+            <td><span class="pill">${esc(r.assignmentCategory)}</span><div class="meta">${esc(r.reason || '—')}</div></td>
+            <td style="white-space:nowrap">
+              <button type="button" class="btn small good" data-act="wlr-decide" data-arg="${esc(r.requestId)}|Approved">Approve</button>
+              <button type="button" class="btn small danger" data-act="wlr-decide" data-arg="${esc(r.requestId)}|Rejected">Reject</button>
+            </td>
+          </tr>`).join('') || '<tr><td colspan="5" class="empty">No pending work location requests awaiting your approval.</td></tr>'}</tbody>
+        </table></div>
+      ` : ''}
+
+      ${canViewAll ? `
+        <h3>All Firm Work Location Requests (${wlrData.allRequests.length})</h3>
+        <div class="scroll"><table class="tbl">
+          <thead><tr><th>Request ID &amp; Date</th><th>Employee</th><th>Location &amp; Category</th><th>Routed Approver(s)</th><th>Status &amp; Decision</th></tr></thead>
+          <tbody>${wlrData.allRequests.map(r => `<tr>
+            <td class="mono"><b>${esc(r.requestId)}</b><div class="meta">${esc(r.requestDate)}</div></td>
+            <td><b>${esc(r.employeeName)}</b><div class="meta">${esc(r.staffId)}</div></td>
+            <td><b>${esc(r.workLocationType)}</b><div class="meta">${esc(r.assignmentCategory)}${r.clientName ? ' · ' + esc(r.clientName) : ''}</div></td>
+            <td class="meta">${esc(toArr(r.routedApproverNames).join(' / '))}</td>
+            <td><span class="pill ${r.status === 'Approved' ? 'good' : (r.status === 'Rejected' ? 'err' : 'warn')}">${esc(r.status)}</span>${r.decisionBy ? `<div class="meta">By ${esc(r.decisionBy)} (${esc(r.decisionAtPkt || '')})</div>` : ''}${r.decisionRemarks ? `<div class="meta">"${esc(r.decisionRemarks)}"</div>` : ''}</td>
+          </tr>`).join('') || '<tr><td colspan="5" class="empty">No work location requests recorded yet.</td></tr>'}</tbody>
+        </table></div>
+      ` : ''}
+    `;
+  }
+
+  function renderAttendanceMonitorTab(recData, sumData, users, depts) {
+    const body = document.getElementById('attSubBody');
+    if (!body) return;
+    body.innerHTML = `
         ${sumData ? `
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:14px">
             <div class="kpi"><div class="lbl">Present</div><div class="val" style="color:#15803d">${sumData.presentEmployees}</div></div>
@@ -334,12 +505,16 @@ window.TFCO_MOBILE_CRM = (function () {
 
         <div class="scroll"><table class="tbl">
           <thead><tr>
-            <th>Date &amp; Employee</th><th>Location / Client</th><th>Check-In / Out (PKT)</th><th>Method &amp; GPS</th><th>Flags &amp; Remarks</th><th>Status</th><th>HR Action</th>
+            <th>Date &amp; Employee</th><th>Location / Request</th><th>Check-In / Out (PKT)</th><th>Method &amp; GPS</th><th>Flags &amp; Remarks</th><th>Status</th>${recData.canReview ? '<th>HR Action</th>' : ''}
           </tr></thead>
           <tbody>${ui.lastRecords.map(r => `
             <tr>
               <td><b>${esc(r.employeeName)}</b><div class="meta">${esc(r.staffId)} · ${esc(r.attendanceDate)}</div></td>
-              <td><b>${esc(r.workLocationType)}</b>${r.clientName ? `<div class="meta">${esc(r.clientCode)} — ${esc(r.clientName)}</div>` : ''}</td>
+              <td>
+                <b>${esc(r.workLocationType)}</b>
+                ${r.clientName ? `<div class="meta">${esc(r.clientCode)} — ${esc(r.clientName)}</div>` : ''}
+                ${r.locationRequestId ? `<div class="meta">Req: <b>${esc(r.locationRequestId)}</b> (${esc(r.locationRequestStatus || '')}${r.locationApprovedBy ? ' by ' + esc(r.locationApprovedBy) : ''})</div>` : ''}
+              </td>
               <td class="mono">In: ${esc(r.checkInShortPkt)}<br>Out: ${esc(r.checkOutShortPkt || 'Missing')}<div class="meta">${esc(r.durationDisplay || '')}</div></td>
               <td>
                 <span class="pill">${esc(r.verificationMethod)}</span>
@@ -348,7 +523,7 @@ window.TFCO_MOBILE_CRM = (function () {
                 ${r.photoReference ? `<button type="button" class="btn small" style="margin-top:4px;font-size:11px" data-act="att-view-photo" data-arg="${esc(r.photoReference)}">View Photo</button>` : ''}
               </td>
               <td class="meta">
-                ${(Array.isArray(r.flags) ? r.flags : (r.flags ? [r.flags] : [])).length ? `<div style="color:#b45309">${esc((Array.isArray(r.flags) ? r.flags : [r.flags]).join('; '))}</div>` : 'Clean'}
+                ${toArr(r.flags).length ? `<div style="color:#b45309">${esc(toArr(r.flags).join('; '))}</div>` : 'Clean'}
                 ${r.explanation ? `<div>Staff: "${esc(r.explanation)}"</div>` : ''}
                 ${r.hrRemarks ? `<div style="color:#0f2942">HR: "${esc(r.hrRemarks)}"</div>` : ''}
               </td>
@@ -356,16 +531,13 @@ window.TFCO_MOBILE_CRM = (function () {
                 <span class="pill ${r.attendanceStatus === 'Late' ? 'warn' : (r.attendanceStatus === 'Rejected' ? 'err' : 'good')}">${esc(r.attendanceStatus)}</span><br>
                 <span class="pill ${r.approvalStatus === 'Approved' ? 'good' : (r.approvalStatus === 'Rejected' ? 'err' : 'warn')}" style="margin-top:3px">${esc(r.approvalStatus)}</span>
               </td>
-              <td style="white-space:nowrap">
-                ${recData.canReview ? `
-                  <button type="button" class="btn small good" data-act="att-review" data-arg="${esc(r.attendanceId)}|Approved">Approve</button>
-                  <button type="button" class="btn small danger" data-act="att-review" data-arg="${esc(r.attendanceId)}|Rejected">Reject</button>
-                ` : '<span class="meta">Read-Only</span>'}
-              </td>
+              ${recData.canReview ? `<td style="white-space:nowrap">
+                <button type="button" class="btn small good" data-act="att-review" data-arg="${esc(r.attendanceId)}|Approved">Approve</button>
+                <button type="button" class="btn small danger" data-act="att-review" data-arg="${esc(r.attendanceId)}|Rejected">Reject</button>
+              </td>` : ''}
             </tr>
-          `).join('') || '<tr><td colspan="7" class="empty">No attendance records match the selected filters.</td></tr>'}</tbody>
+          `).join('') || `<tr><td colspan="${recData.canReview ? 7 : 6}" class="empty">No attendance records match the selected filters.</td></tr>`}</tbody>
         </table></div>
-      </div>
     `;
 
     const applyFilters = () => {
@@ -377,17 +549,16 @@ window.TFCO_MOBILE_CRM = (function () {
       renderHrAttendance();
     };
     document.getElementById('afApplyBtn').addEventListener('click', applyFilters);
-    document.getElementById('attRefreshBtn').addEventListener('click', renderHrAttendance);
     document.getElementById('afAllDatesBtn').addEventListener('click', () => { ui.attDate = ''; renderHrAttendance(); });
-    document.getElementById('attExportCsvBtn').addEventListener('click', exportAttendanceCsv);
   }
 
   function exportAttendanceCsv() {
-    const hdr = ['Attendance ID','Date','Staff ID','Employee Name','Department','Location','Client','Check-In PKT','Check-Out PKT','Duration','Method','Latitude','Longitude','Accuracy(m)','Distance(m)','Status','Approval','Approved By','Flags','Explanation','HR Remarks'];
+    const hdr = ['Attendance ID','Date','Staff ID','Employee Name','Department','Location','Client','Request ID','Assignment Category','Location Approved By','Check-In PKT','Check-Out PKT','Duration','Method','4-Way Check','Latitude','Longitude','Accuracy(m)','Distance(m)','Status','Approval','Approved By','Flags','Explanation','HR Remarks'];
     const rows = ui.lastRecords.map(r => [
       r.attendanceId, r.attendanceDate, r.staffId, r.employeeName, r.department, r.workLocationType, r.clientName,
-      r.checkInTimePkt, r.checkOutTimePkt, r.durationDisplay, r.verificationMethod, r.gpsLatitude, r.gpsLongitude,
-      r.locationAccuracy, r.distanceMeters, r.attendanceStatus, r.approvalStatus, r.approvedBy, (r.flags || []).join('; '), r.explanation, r.hrRemarks
+      r.locationRequestId, r.assignmentCategory, r.locationApprovedBy,
+      r.checkInTimePkt, r.checkOutTimePkt, r.durationDisplay, r.verificationMethod, r.fourWaySummary, r.gpsLatitude, r.gpsLongitude,
+      r.locationAccuracy, r.distanceMeters, r.attendanceStatus, r.approvalStatus, r.approvedBy, toArr(r.flags).join('; '), r.explanation, r.hrRemarks
     ].map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(','));
     const blob = new Blob([[hdr.join(',')].concat(rows).join('\n')], { type: 'text/csv;charset=utf-8;' });
     const a = document.createElement('a');
@@ -421,6 +592,18 @@ window.TFCO_MOBILE_CRM = (function () {
     const act = el.getAttribute('data-act');
     const arg = el.getAttribute('data-arg') || '';
     if (act === 'att-view-photo') { viewPrivatePhoto(arg); }
+    else if (act === 'att-subtab') { ui.attSubTab = arg; renderHrAttendance(); }
+    else if (act === 'wlr-decide') {
+      const [rid, dec] = arg.split('|');
+      const remarks = prompt(dec === 'Rejected' ? `Mandatory reason for rejecting ${rid}:` : `Optional approval remarks for ${rid}:`);
+      if (remarks === null) return;
+      if (dec === 'Rejected' && !remarks.trim()) { showToast('Rejection remarks are required.', true); return; }
+      try {
+        await api(`/api/location-requests/${encodeURIComponent(rid)}/decide`, { method: 'POST', body: JSON.stringify({ decision: dec, remarks: remarks.trim() }) });
+        showToast(`Work Location Request ${rid} ${dec}.`);
+        renderHrAttendance();
+      } catch (err) { showToast(err.message || 'Decision failed.', true); }
+    }
     else if (act === 'att-review') {
       const [aid, dec] = arg.split('|');
       const remarks = prompt(`Enter HR remarks for marking ${aid} as "${dec}":`) || '';
