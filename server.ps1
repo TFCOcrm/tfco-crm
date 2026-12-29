@@ -1090,9 +1090,16 @@ try {
                 }
 
                 # --- Phase 1 Core AI Compliance Agent (Step 3: Metadata, Gap Report & Classification) ---
-                # --- Mandatory Compliance Access Restriction: HR Officer & Accounts Officer strictly prohibited ---
-                if (($Path -like "/api/compliance/*" -or $Path -like "/api/tax/*" -or $Path -like "/api/corporate/*") -and ($user.role -in @("HR Officer","Accounts Officer"))) {
-                    Send-Json $Res 403 '{"error":"Prohibited Access: Compliances (AI, Tax, Corporate SECP) are permanently restricted for HR Officer and Accounts Officer roles."}'; continue
+                # --- Mandatory & Parent-Level Compliance Access Enforcement (Backend API Guard) ---
+                if ($Path -like "/api/compliance/*" -or $Path -like "/api/tax/*" -or $Path -like "/api/corporate/*") {
+                    if ($user.role -in @("HR Officer","Accounts Officer")) {
+                        Send-Json $Res 403 '{"error":"Prohibited Access: Compliances (AI, Tax, Corporate SECP) are permanently restricted for HR Officer and Accounts Officer roles."}'; continue
+                    }
+                    $effComp = Get-EffectiveUserPermissions $user $db
+                    $needKey = if ($Path -like "/api/tax/*") { "comp_tax:view" } elseif ($Path -like "/api/corporate/*") { "comp_corp:view" } else { "comp_ai:view" }
+                    if ($effComp.permissions.Contains($needKey) -and -not $effComp.permissions[$needKey].granted) {
+                        Send-Json $Res 403 '{"error":"Access restricted: Your effective permissions do not include this Compliance module."}'; continue
+                    }
                 }
 
                 if ($Path -like "/api/compliance/*") {

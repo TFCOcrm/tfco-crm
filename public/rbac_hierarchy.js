@@ -195,8 +195,117 @@ window.TFCO_RBAC = (function () {
   }
 
   // =========================================================================
-  // 2. THREE-STATE ACCESS CONTROL CHECKLIST TAB (13 TABS -> SUBMENUS -> ACTIONS)
+  // 2. THREE-STATE ACCESS CONTROL CHECKLIST TAB (MAIN TAB -> SUBMENU -> FUNCTION)
   // =========================================================================
+  const SENSITIVE_ACTIONS = new Set(['approve', 'administer', 'delete', 'export']);
+
+  function getEffVal(key) {
+    const p = (ui.effData && ui.effData.permissions && ui.effData.permissions[key]) || { granted:false, state:'unchecked', locked:false };
+    if (p.locked) return !!p.granted;
+    return (key in ui.draftChanges) ? !!ui.draftChanges[key] : !!p.granted;
+  }
+
+  function setDraftVal(key, val) {
+    const p = (ui.effData && ui.effData.permissions && ui.effData.permissions[key]) || null;
+    if (!p || p.locked) return false;
+    if (!!val === !!p.granted) { delete ui.draftChanges[key]; }
+    else { ui.draftChanges[key] = !!val; }
+    return true;
+  }
+
+  function calcSubmenuState(sm) {
+    const acts = toArr(sm.actions);
+    let confTotal = 0, confOn = 0, mandCount = 0, prohCount = 0;
+    for (const act of acts) {
+      const k = `${sm.id}:${act}`;
+      const p = (ui.effData.permissions && ui.effData.permissions[k]) || { granted:false, state:'unchecked', locked:false };
+      if (p.locked && p.state === 'mandatory') { mandCount++; continue; }
+      if (p.locked && p.state === 'prohibited') { prohCount++; continue; }
+      confTotal++;
+      if (getEffVal(k)) confOn++;
+    }
+    const anyOn = (confOn > 0 || mandCount > 0);
+    if (confTotal === 0 && mandCount > 0) return { state:'mandatory', checked:true, indeterminate:false, anyOn:true, eligible:true, confTotal, confOn, mandCount, prohCount };
+    if (confTotal === 0 && prohCount > 0) return { state:'prohibited', checked:false, indeterminate:false, anyOn:false, eligible:false, confTotal, confOn, mandCount, prohCount };
+    if (confOn === confTotal && confTotal > 0) return { state:'checked', checked:true, indeterminate:false, anyOn:true, eligible:true, confTotal, confOn, mandCount, prohCount };
+    if (confOn === 0 && mandCount === 0) return { state:'unchecked', checked:false, indeterminate:false, anyOn:false, eligible:true, confTotal, confOn, mandCount, prohCount };
+    return { state:'partial', checked:false, indeterminate:true, anyOn, eligible:true, confTotal, confOn, mandCount, prohCount };
+  }
+
+  function calcTabState(tab) {
+    const subs = toArr(tab.submenus);
+    let confTotal = 0, confOn = 0, mandCount = 0, prohCount = 0;
+    let eligibleSubs = 0, enabledSubs = 0;
+    for (const sm of subs) {
+      const ss = calcSubmenuState(sm);
+      confTotal += ss.confTotal; confOn += ss.confOn;
+      mandCount += ss.mandCount; prohCount += ss.prohCount;
+      if (ss.eligible) eligibleSubs++;
+      if (ss.anyOn) enabledSubs++;
+    }
+    if (confTotal === 0 && mandCount > 0) return { state:'mandatory', checked:true, indeterminate:false, eligibleSubs, enabledSubs, confTotal, confOn, mandCount, prohCount };
+    if (confTotal === 0 && prohCount > 0) return { state:'prohibited', checked:false, indeterminate:false, eligibleSubs, enabledSubs, confTotal, confOn, mandCount, prohCount };
+    if (confOn === confTotal && confTotal > 0) return { state:'checked', checked:true, indeterminate:false, eligibleSubs, enabledSubs, confTotal, confOn, mandCount, prohCount };
+    if (confOn === 0 && mandCount === 0) return { state:'unchecked', checked:false, indeterminate:false, eligibleSubs, enabledSubs, confTotal, confOn, mandCount, prohCount };
+    return { state:'partial', checked:false, indeterminate:true, eligibleSubs, enabledSubs, confTotal, confOn, mandCount, prohCount };
+  }
+
+  function previewTabToggle(tab, wantEnable) {
+    const subs = toArr(tab.submenus);
+    const affectedSubs = [];
+    let affectedPerms = 0, mandPreserved = 0, prohUnaffected = 0, sensitiveSkipped = 0;
+    const keysToChange = [];
+    for (const sm of subs) {
+      let smChanged = false;
+      for (const act of toArr(sm.actions)) {
+        const k = `${sm.id}:${act}`;
+        const p = (ui.effData.permissions && ui.effData.permissions[k]) || { granted:false, state:'unchecked', locked:false };
+        if (p.locked && p.state === 'mandatory') { mandPreserved++; continue; }
+        if (p.locked && p.state === 'prohibited') { prohUnaffected++; continue; }
+        if (wantEnable && SENSITIVE_ACTIONS.has(act)) { sensitiveSkipped++; continue; }
+        const cur = getEffVal(k);
+        if (cur !== wantEnable) { keysToChange.push(k); affectedPerms++; smChanged = true; }
+      }
+      if (smChanged) affectedSubs.push(sm.name);
+    }
+    return { affectedSubs, affectedPerms, mandPreserved, prohUnaffected, sensitiveSkipped, keysToChange };
+  }
+
+  function confirmParentTabToggle(tabId, wantEnable) {
+    const tab = ui.catData.catalog.find(t => t.tabId === tabId);
+    if (!tab) return;
+    const plan = previewTabToggle(tab, wantEnable);
+    if (plan.affectedPerms === 0) {
+      showToast(wantEnable ? `All configurable non-sensitive permissions under ${tab.tabName} are already enabled.` : `All configurable permissions under ${tab.tabName} are already disabled.`);
+      drawChecklistUI(document.getElementById('rbacSubHost'));
+      return;
+    }
+    const isStaffHrDisable = (!wantEnable && tab.tabId === 'staffhr' && plan.mandPreserved > 0);
+    showModal(`
+      <div style="max-width:560px;width:92vw">
+        <h2 style="margin-top:0">${wantEnable ? 'Enable' : 'Disable'} ${esc(tab.tabName)} Access?</h2>
+        <p class="meta" style="margin:0 0 10px">This action will ${wantEnable ? 'enable' : 'disable'} <b>${plan.affectedPerms}</b> configurable permission(s) across <b>${plan.affectedSubs.length}</b> submenu(s):</p>
+        <ul style="margin:0 0 10px;padding-left:20px;font-size:13px">${plan.affectedSubs.map(s => `<li><b>${esc(s)}</b></li>`).join('')}</ul>
+        ${isStaffHrDisable ? `<div class="banner warn" style="margin-bottom:8px;font-size:12px"><b>Mandatory Attendance Exception:</b> Advanced Staff &amp; HR access has been disabled. Mandatory employee attendance functions remain available.</div>` : ''}
+        ${plan.mandPreserved > 0 ? `<div class="meta">🔒 Mandatory permissions preserved: <b>${plan.mandPreserved}</b></div>` : ''}
+        ${plan.prohUnaffected > 0 ? `<div class="meta">🔒 Prohibited permissions unaffected: <b>${plan.prohUnaffected}</b></div>` : ''}
+        ${wantEnable && plan.sensitiveSkipped > 0 ? `<div class="meta">ℹ Sensitive actions (Approve / Delete / Export / Administer) are not auto-granted (${plan.sensitiveSkipped} skipped — grant individually if authorized).</div>` : ''}
+        <div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn" id="rbTabCancelBtn">Cancel</button>
+          <button type="button" class="btn primary" id="rbTabConfirmBtn">Confirm</button>
+        </div>
+      </div>
+    `);
+    document.getElementById('rbTabCancelBtn').addEventListener('click', () => { closeModal(); drawChecklistUI(document.getElementById('rbacSubHost')); });
+    document.getElementById('rbTabConfirmBtn').addEventListener('click', () => {
+      plan.keysToChange.forEach(k => setDraftVal(k, wantEnable));
+      closeModal();
+      if (isStaffHrDisable) showToast('Advanced Staff & HR access has been disabled. Mandatory employee attendance functions remain available.');
+      else showToast(`Staged ${wantEnable ? 'enable' : 'disable'} for ${tab.tabName} (${plan.affectedPerms} permissions). Click Review & Save Changes to apply.`);
+      drawChecklistUI(document.getElementById('rbacSubHost'));
+    });
+  }
+
   async function renderChecklistTab(host) {
     const d = ui.catData;
     if (!ui.selectedUserId && d.users.length) ui.selectedUserId = d.users[0].id;
@@ -215,25 +324,33 @@ window.TFCO_RBAC = (function () {
     });
     const allActions = ['view','create','edit','delete','approve','export','administer'];
     const pendingCount = Object.keys(ui.draftChanges).length;
+    const tabStates = {};
+    const subStates = {};
+    d.catalog.forEach(tab => {
+      tabStates[tab.tabId] = calcTabState(tab);
+      toArr(tab.submenus).forEach(sm => { subStates[sm.id] = calcSubmenuState(sm); });
+    });
 
     host.innerHTML = `
       <div class="panel-head">
         <div>
-          <h2>Three-State Access Control Checklist</h2>
+          <h2>Hierarchical Access Control Checklist (Main Tab → Submenu → Function)</h2>
           <div class="sub">
-            <span class="pill good">☑ Checked = Granted</span>
-            <span class="pill">☐ Unchecked = Restricted</span>
-            <span class="pill blue">☑ 🔒 Mandatory Access (Locked)</span>
-            <span class="pill err">☐ 🔒 Prohibited Access (Locked)</span>
+            <span class="pill good">☑ Checked = Enabled</span>
+            <span class="pill">☐ Unchecked = Disabled</span>
+            <span class="pill warn">◩ Partial = Some Submenus</span>
+            <span class="pill blue">☑ 🔒 Mandatory</span>
+            <span class="pill err">☐ 🔒 Prohibited</span>
           </div>
         </div>
         <div style="display:flex;gap:6px;flex-wrap:wrap">
           <button type="button" class="btn small" id="rbPreviewBtn">Preview User Access</button>
-          <button type="button" class="btn small primary" id="rbSaveChkBtn" ${pendingCount === 0 ? 'disabled' : ''}>Review &amp; Save Changes (${pendingCount})</button>
+          ${pendingCount > 0 ? `<button type="button" class="btn small" id="rbCancelDraftBtn">Cancel</button>` : ''}
+          <button type="button" class="btn small primary" id="rbSaveChkBtn" ${pendingCount === 0 ? 'disabled' : ''}>Save Changes (${pendingCount})</button>
         </div>
       </div>
       <div class="body">
-        <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:14px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
+        <div style="display:grid;grid-template-columns:1fr 2fr;gap:12px;margin-bottom:10px;padding:12px;border:1px solid #cbd5e1;border-radius:10px;background:#f8fafc">
           <div>
             <div class="fld"><label>Search Employee</label><input type="text" id="rbUserSearch" value="${esc(ui.userSearch)}" placeholder="Name, Staff ID, Dept..."></div>
             <div class="fld" style="margin-top:6px"><label>Select Employee (${filteredUsers.length})</label>
@@ -250,28 +367,53 @@ window.TFCO_RBAC = (function () {
           </div>
         </div>
 
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+          <button type="button" class="btn small" id="rbExpandAllBtn">Expand All</button>
+          <button type="button" class="btn small" id="rbCollapseAllBtn">Collapse All</button>
+          <button type="button" class="btn small" id="rbEnableAllBtn">Enable All Configurable Access</button>
+          <button type="button" class="btn small" id="rbDisableAllBtn">Disable All Configurable Access</button>
+          <button type="button" class="btn small" id="rbResetRoleBtn">Reset to Role Defaults</button>
+        </div>
+
         <div class="scroll"><table class="tbl">
           <thead><tr>
-            <th style="min-width:260px">13 Main CRM Tabs &amp; Submenus / Functions</th>
+            <th style="min-width:300px">13 Main CRM Tabs → Submenus → Functions</th>
             ${allActions.map(a => `<th style="text-align:center;text-transform:capitalize">${a}</th>`).join('')}
           </tr></thead>
           <tbody>
             ${d.catalog.map(tab => {
               const isExp = !!ui.expandedTabs[tab.tabId];
               const subs = toArr(tab.submenus);
+              const ts = tabStates[tab.tabId];
+              const tabBadge = ts.state === 'prohibited'
+                ? `<span class="pill err" style="font-size:10px">🔒 Prohibited Access</span>`
+                : ts.state === 'mandatory'
+                  ? `<span class="pill blue" style="font-size:10px">🔒 Mandatory Access</span>`
+                  : `<span class="meta">(${ts.enabledSubs} of ${ts.eligibleSubs} submenus enabled${ts.state === 'partial' ? ' · Partial' : ''})</span>`;
               return `
-                <tr style="background:#e2e8f0;cursor:pointer" data-rbact="toggle-tab" data-arg="${esc(tab.tabId)}">
-                  <td colspan="8"><b>${isExp ? '▾' : '▸'} ${tab.tabNum}. ${esc(tab.tabName)}</b> <span class="meta">(${subs.length} module${subs.length > 1 ? 's' : ''})</span></td>
+                <tr style="background:${ts.state === 'prohibited' ? '#fef2f2' : '#e2e8f0'}">
+                  <td colspan="8">
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                      <input type="checkbox" data-rbtabchk="${esc(tab.tabId)}" ${ts.checked ? 'checked' : ''} ${(ts.state === 'prohibited' || ts.state === 'mandatory') ? 'disabled' : ''} style="width:17px;height:17px;cursor:${(ts.state === 'prohibited' || ts.state === 'mandatory') ? 'not-allowed' : 'pointer'}" title="${ts.state === 'prohibited' ? 'Prohibited Access for this role' : 'Toggle all configurable access under ' + esc(tab.tabName)}">
+                      <span style="cursor:pointer;font-weight:700;flex:1" data-rbact="toggle-tab" data-arg="${esc(tab.tabId)}">${isExp ? '▾' : '▸'} ${tab.tabNum}. ${esc(tab.tabName)} ${tabBadge}</span>
+                    </div>
+                  </td>
                 </tr>
                 ${isExp ? subs.map(sm => {
                   const acts = toArr(sm.actions);
+                  const ss = subStates[sm.id];
                   return `<tr>
-                    <td style="padding-left:24px"><b>${esc(sm.name)}</b></td>
+                    <td style="padding-left:22px">
+                      <label style="display:inline-flex;align-items:center;gap:7px;cursor:${(ss.state === 'prohibited' || ss.state === 'mandatory') ? 'not-allowed' : 'pointer'}">
+                        <input type="checkbox" data-rbsubchk="${esc(sm.id)}" ${ss.checked ? 'checked' : ''} ${(ss.state === 'prohibited' || ss.state === 'mandatory') ? 'disabled' : ''} style="width:15px;height:15px">
+                        <span><b>${esc(sm.name)}</b> ${ss.state === 'mandatory' ? '<span style="font-size:10px;color:#1d4ed8">🔒 Mandatory</span>' : (ss.state === 'prohibited' ? '<span style="font-size:10px;color:#b91c1c">🔒 Prohibited</span>' : '')}</span>
+                      </label>
+                    </td>
                     ${allActions.map(act => {
                       if (!acts.includes(act)) return `<td style="text-align:center;color:#94a3b8;font-size:11px">N/A</td>`;
                       const key = `${sm.id}:${act}`;
                       const p = eff.permissions[key] || { granted:false, state:'unchecked', locked:false, reason:'' };
-                      const effVal = (key in ui.draftChanges) ? ui.draftChanges[key] : p.granted;
+                      const effVal = getEffVal(key);
                       const isDirty = (key in ui.draftChanges) && (ui.draftChanges[key] !== p.granted);
                       if (p.locked && p.state === 'mandatory') {
                         return `<td style="text-align:center;background:#eff6ff" title="${esc(p.reason)}">
@@ -302,19 +444,65 @@ window.TFCO_RBAC = (function () {
       </div>
     `;
 
+    // Set true HTML indeterminate state on partially checked Main Tabs & Submenus!
+    host.querySelectorAll('input[data-rbtabchk]').forEach(cb => {
+      const tid = cb.getAttribute('data-rbtabchk');
+      if (tabStates[tid] && tabStates[tid].indeterminate) cb.indeterminate = true;
+      cb.addEventListener('change', () => confirmParentTabToggle(tid, cb.checked));
+    });
+    host.querySelectorAll('input[data-rbsubchk]').forEach(cb => {
+      const sid = cb.getAttribute('data-rbsubchk');
+      if (subStates[sid] && subStates[sid].indeterminate) cb.indeterminate = true;
+      cb.addEventListener('change', () => {
+        let smObj = null;
+        d.catalog.forEach(t => toArr(t.submenus).forEach(s => { if (s.id === sid) smObj = s; }));
+        if (!smObj) return;
+        toArr(smObj.actions).forEach(act => {
+          if (cb.checked && SENSITIVE_ACTIONS.has(act)) return;
+          setDraftVal(`${smObj.id}:${act}`, cb.checked);
+        });
+        drawChecklistUI(host);
+      });
+    });
+
     const sEl = document.getElementById('rbUserSearch');
     if (sEl) sEl.addEventListener('input', (e) => { ui.userSearch = e.target.value; drawChecklistUI(host); const n = document.getElementById('rbUserSearch'); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } });
     const uSel = document.getElementById('rbUserSel');
     if (uSel) uSel.addEventListener('change', async (e) => { ui.selectedUserId = e.target.value; await renderChecklistTab(host); });
     document.getElementById('rbPreviewBtn').addEventListener('click', openPreviewModal);
     document.getElementById('rbSaveChkBtn').addEventListener('click', openChangeSummaryModal);
+    const canBtn = document.getElementById('rbCancelDraftBtn');
+    if (canBtn) canBtn.addEventListener('click', () => { ui.draftChanges = {}; drawChecklistUI(host); showToast('Discarded unsaved checklist changes.'); });
+
+    document.getElementById('rbExpandAllBtn').addEventListener('click', () => { d.catalog.forEach(t => { ui.expandedTabs[t.tabId] = true; }); drawChecklistUI(host); });
+    document.getElementById('rbCollapseAllBtn').addEventListener('click', () => { ui.expandedTabs = {}; drawChecklistUI(host); });
+    document.getElementById('rbEnableAllBtn').addEventListener('click', () => {
+      if (!confirm(`Enable all configurable non-sensitive permissions for ${eff.fullName}? Prohibited & sensitive approval/admin actions will remain protected.`)) return;
+      d.catalog.forEach(t => toArr(t.submenus).forEach(sm => toArr(sm.actions).forEach(act => {
+        if (!SENSITIVE_ACTIONS.has(act)) setDraftVal(`${sm.id}:${act}`, true);
+      })));
+      drawChecklistUI(host);
+      showToast('Staged Enable All Configurable Access. Click Save Changes to apply.');
+    });
+    document.getElementById('rbDisableAllBtn').addEventListener('click', () => {
+      if (!confirm(`Disable all configurable permissions for ${eff.fullName}? Mandatory basic attendance functions will remain available.`)) return;
+      d.catalog.forEach(t => toArr(t.submenus).forEach(sm => toArr(sm.actions).forEach(act => setDraftVal(`${sm.id}:${act}`, false))));
+      drawChecklistUI(host);
+      showToast('Advanced configurable access disabled. Mandatory employee attendance functions remain available.');
+    });
+    document.getElementById('rbResetRoleBtn').addEventListener('click', async () => {
+      if (!confirm(`Reset ${eff.fullName} back to "${eff.roleTemplate}" role defaults?`)) return;
+      try {
+        await api('/api/rbac/bulk', { method:'POST', body:JSON.stringify({ userIds:[eff.userId], mode:'resetDefaults', reason:'Reset to Role Defaults from Access Control Checklist' }) });
+        showToast(`Reset ${eff.fullName} to ${eff.roleTemplate} defaults.`);
+        await renderChecklistTab(host);
+      } catch (err) { showToast(err.message || 'Reset failed.', true); }
+    });
 
     host.querySelectorAll('input[data-rbchk]').forEach(cb => {
       cb.addEventListener('change', () => {
         const k = cb.getAttribute('data-rbchk');
-        const orig = !!(ui.effData.permissions[k] && ui.effData.permissions[k].granted);
-        if (cb.checked === orig) delete ui.draftChanges[k];
-        else ui.draftChanges[k] = cb.checked;
+        setDraftVal(k, cb.checked);
         drawChecklistUI(host);
       });
     });
@@ -364,30 +552,36 @@ window.TFCO_RBAC = (function () {
   function openPreviewModal() {
     const eff = ui.effData;
     const p = eff.preview || {};
+    const enabledTabs = [], partialTabs = [], disabledTabs = [], enabledSubs = [];
+    ui.catData.catalog.forEach(tab => {
+      const ts = calcTabState(tab);
+      if (ts.state === 'checked' || ts.state === 'mandatory') enabledTabs.push(tab.tabName);
+      else if (ts.state === 'partial') partialTabs.push(`${tab.tabName} (${ts.enabledSubs}/${ts.eligibleSubs})`);
+      else disabledTabs.push(tab.tabName);
+      toArr(tab.submenus).forEach(sm => { if (calcSubmenuState(sm).anyOn) enabledSubs.push(`${tab.tabName} → ${sm.name}`); });
+    });
     showModal(`
-      <div style="max-width:720px;width:94vw">
+      <div style="max-width:740px;width:94vw">
         <h2 style="margin-top:0">Effective Access Preview — ${esc(eff.fullName)}</h2>
         <div class="meta" style="margin-bottom:10px">${esc(eff.staffId)} · ${esc(eff.staffClassification)} · ${esc(eff.designation)} · Role Template: <b>${esc(eff.roleTemplate)}</b></div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;font-size:12px">
           <div class="card" style="padding:10px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:8px">
-            <b>Visible Main Tabs (${toArr(p.visibleMainTabs).length})</b>
-            <div style="margin-top:6px">${toArr(p.visibleMainTabs).map(t => `<span class="pill good" style="margin:2px">${esc(t)}</span>`).join('')}</div>
+            <b>Enabled Main Tabs (${enabledTabs.length})</b>
+            <div style="margin-top:6px">${enabledTabs.map(t => `<span class="pill good" style="margin:2px">${esc(t)}</span>`).join('') || '<span class="meta">None</span>'}</div>
+          </div>
+          <div class="card" style="padding:10px;border:1px solid #fde68a;background:#fffbeb;border-radius:8px">
+            <b>Partially Enabled Tabs (${partialTabs.length})</b>
+            <div style="margin-top:6px">${partialTabs.map(t => `<span class="pill warn" style="margin:2px">${esc(t)}</span>`).join('') || '<span class="meta">None</span>'}</div>
           </div>
           <div class="card" style="padding:10px;border:1px solid #fecaca;background:#fef2f2;border-radius:8px">
-            <b>Hidden / Restricted Main Tabs (${toArr(p.hiddenMainTabs).length})</b>
-            <div style="margin-top:6px">${toArr(p.hiddenMainTabs).map(t => `<span class="pill err" style="margin:2px">${esc(t)}</span>`).join('') || '<span class="meta">None</span>'}</div>
+            <b>Disabled Main Tabs (${disabledTabs.length})</b>
+            <div style="margin-top:6px">${disabledTabs.map(t => `<span class="pill err" style="margin:2px">${esc(t)}</span>`).join('') || '<span class="meta">None</span>'}</div>
           </div>
         </div>
-        <div style="margin-top:10px;font-size:12px">
-          <b>Approval Authority:</b> ${toArr(eff.approvalAuthority).length ? toArr(eff.approvalAuthority).join(' · ') : 'None'}
-        </div>
-        <div style="margin-top:10px;font-size:12px">
-          <b>Locked Mandatory Permissions (${p.mandatoryCount || 0}):</b> All 8 basic self-service attendance permissions are guaranteed active.
-        </div>
-        <div style="margin-top:6px;font-size:12px">
-          <b>Locked Prohibited Permissions (${p.prohibitedCount || 0}):</b>
-          <div style="max-height:120px;overflow:auto;margin-top:4px">${toArr(p.prohibitedList).slice(0, 12).map(x => `<div class="meta">🔒 ${esc(x.tab)} → ${esc(x.submenu)} (${esc(x.action)})</div>`).join('') || '<span class="meta">None</span>'}</div>
-        </div>
+        <div style="margin-top:10px;font-size:12px"><b>Enabled Submenus (${enabledSubs.length}):</b> <span class="meta">${esc(enabledSubs.slice(0, 12).join(', '))}${enabledSubs.length > 12 ? ' ...' : ''}</span></div>
+        <div style="margin-top:6px;font-size:12px"><b>Approval Authority:</b> ${toArr(eff.approvalAuthority).length ? toArr(eff.approvalAuthority).join(' · ') : 'None'}</div>
+        <div style="margin-top:6px;font-size:12px"><b>Locked Mandatory Permissions (${p.mandatoryCount || 0}):</b> All 8 basic self-service attendance permissions remain enabled.</div>
+        <div style="margin-top:6px;font-size:12px"><b>Locked Prohibited Permissions (${p.prohibitedCount || 0}):</b> ${toArr(p.prohibitedList).slice(0, 8).map(x => `${x.tab}→${x.submenu}(${x.action})`).join(', ') || 'None'}</div>
         <div style="margin-top:12px;text-align:right"><button type="button" class="btn primary" onclick="window.TFCO.closeModal()">Close Preview</button></div>
       </div>
     `);

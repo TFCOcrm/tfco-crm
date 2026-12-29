@@ -307,26 +307,34 @@ function Get-EffectiveUserPermissions($user, $db) {
         }
     }
 
-    # Build Effective Access Preview (Visible Tabs, Submenus, Functions, Approval Authority)
+    # Build Effective Access Preview (Enabled, Partially Enabled, Disabled Main Tabs + Submenus)
     $visTabs = New-Object System.Collections.ArrayList
+    $partialTabs = New-Object System.Collections.ArrayList
     $visSubmenus = New-Object System.Collections.ArrayList
     $hiddenTabs = New-Object System.Collections.ArrayList
     $navAllowed = @{}
 
     foreach ($tab in $catalog) {
-        $anyTabVis = $false
+        $eligibleSubCount = 0; $enabledSubCount = 0; $anyTabVis = $false
         foreach ($sm in $tab.submenus) {
-            $hasAny = $false
+            $hasAny = $false; $hasNonProh = $false
             foreach ($act in $sm.actions) {
-                if ($permMap["$($sm.id):$act"].granted) { $hasAny = $true; break }
+                $st = $permMap["$($sm.id):$act"]
+                if ($st.state -ne "prohibited") { $hasNonProh = $true }
+                if ($st.granted) { $hasAny = $true }
             }
+            if ($hasNonProh) { $eligibleSubCount++ }
             if ($hasAny) {
                 $anyTabVis = $true
+                $enabledSubCount++
                 [void]$visSubmenus.Add("$($tab.tabName) -> $($sm.name)")
                 if ($sm.navArg) { $navAllowed[$sm.navArg] = $true }
             }
         }
-        if ($anyTabVis) { [void]$visTabs.Add($tab.tabName) } else { [void]$hiddenTabs.Add($tab.tabName) }
+        if ($anyTabVis) {
+            if ($eligibleSubCount -gt 0 -and $enabledSubCount -lt $eligibleSubCount) { [void]$partialTabs.Add($tab.tabName) }
+            else { [void]$visTabs.Add($tab.tabName) }
+        } else { [void]$hiddenTabs.Add($tab.tabName) }
     }
 
     # Determine Reporting Supervisor & Approval Authority
@@ -361,13 +369,14 @@ function Get-EffectiveUserPermissions($user, $db) {
         grantedKeys           = @($effectiveGranted)
         navAllowed            = $navAllowed
         preview               = [PSCustomObject]@{
-            visibleMainTabs   = @($visTabs)
-            hiddenMainTabs    = @($hiddenTabs)
-            visibleSubmenus   = @($visSubmenus)
-            mandatoryCount    = $mandatoryList.Count
-            prohibitedCount   = $prohibitedList.Count
-            mandatoryList     = @($mandatoryList)
-            prohibitedList    = @($prohibitedList)
+            visibleMainTabs         = @($visTabs)
+            partiallyEnabledMainTabs= @($partialTabs)
+            hiddenMainTabs          = @($hiddenTabs)
+            visibleSubmenus         = @($visSubmenus)
+            mandatoryCount          = $mandatoryList.Count
+            prohibitedCount         = $prohibitedList.Count
+            mandatoryList           = @($mandatoryList)
+            prohibitedList          = @($prohibitedList)
         }
     }
 }
