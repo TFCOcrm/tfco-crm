@@ -38,6 +38,8 @@ $AiRagProviderPath = Join-Path $RootDir "engine\tfco_rag_provider.ps1"
 if (Test-Path $AiRagProviderPath) { . $AiRagProviderPath }
 $MobileAttEnginePath = Join-Path $RootDir "engine\mobile_attendance_engine.ps1"
 if (Test-Path $MobileAttEnginePath) { . $MobileAttEnginePath }
+$RbacEnginePath = Join-Path $RootDir "engine\rbac_hierarchy_engine.ps1"
+if (Test-Path $RbacEnginePath) { . $RbacEnginePath }
 
 # --- Crypto Helpers (SHA-256 salted password hashing) ---
 function New-Salt {
@@ -1088,6 +1090,11 @@ try {
                 }
 
                 # --- Phase 1 Core AI Compliance Agent (Step 3: Metadata, Gap Report & Classification) ---
+                # --- Mandatory Compliance Access Restriction: HR Officer & Accounts Officer strictly prohibited ---
+                if (($Path -like "/api/compliance/*" -or $Path -like "/api/tax/*" -or $Path -like "/api/corporate/*") -and ($user.role -in @("HR Officer","Accounts Officer"))) {
+                    Send-Json $Res 403 '{"error":"Prohibited Access: Compliances (AI, Tax, Corporate SECP) are permanently restricted for HR Officer and Accounts Officer roles."}'; continue
+                }
+
                 if ($Path -like "/api/compliance/*") {
                     $stagingPath = Join-Path $DataDir "database.staging.json"
                     $catDb = $db
@@ -4335,6 +4342,202 @@ try {
                     if (-not (Test-Path $pPath -PathType Leaf)) { Send-Json $Res 404 '{"error":"Photo file not found."}'; continue }
                     $bytes = [System.IO.File]::ReadAllBytes($pPath)
                     Send-Response $Res 200 "image/jpeg" $bytes
+                    continue
+                }
+
+                # --- CENTRALIZED ROLES, HIERARCHY, THREE-STATE ACCESS CONTROL & PUBLIC HOLIDAYS ---
+                if ($Path -eq "/api/rbac/my-effective" -and $Method -eq "GET") {
+                    $eff = Get-EffectiveUserPermissions $user $db
+                    Send-Json $Res 200 ($eff | ConvertTo-Json -Depth 10)
+                    continue
+                }
+
+                if ($Path -like "/api/rbac/*") {
+                    if ($user.role -ne "Administrator") {
+                        Send-Json $Res 403 '{"error":"Access denied: Only Administrator may manage Roles, Hierarchy, and Access Control."}'; continue
+                    }
+
+                    if ($Path -eq "/api/rbac/catalog" -and $Method -eq "GET") {
+                        $uRows = @($db.users | Where-Object { $_.deleted -ne $true } | ForEach-Object {
+                            $e = Get-EffectiveUserPermissions $_ $db
+                            [PSCustomObject]@{
+                                id                    = $_.id
+                                username              = $_.username
+                                staffId               = $e.staffId
+                                fullName              = $_.fullName
+                                active                = ($_.active -ne $false)
+                                role                  = $_.role
+                                roleTemplate          = $e.roleTemplate
+                                staffClassification   = $e.staffClassification
+                                staffPrefix           = $e.staffPrefix
+                                designation           = $e.designation
+                                department            = $e.department
+                                reportingSupervisorId = $e.reportingSupervisorId
+                                reportingSupervisor   = $e.reportingSupervisor
+                                approvalAuthority     = $e.approvalAuthority
+                            }
+                        })
+                        $outCat = [PSCustomObject]@{
+                            catalog        = @(Get-RbacPermissionCatalog)
+                            roleTemplates  = (Get-RbacRoleTemplates)
+                            classifications= @(
+                                [PSCustomObject]@{ prefix="P"; label="Partner" },
+                                [PSCustomObject]@{ prefix="D"; label="Director" },
+                                [PSCustomObject]@{ prefix="ACAT"; label="Audit Trainees" },
+                                [PSCustomObject]@{ prefix="T"; label="Trainees" },
+                                [PSCustomObject]@{ prefix="E"; label="Employees" }
+                            )
+                            hierarchyLevels= @("Associate","Senior Associate","Supervisor","Manager (Vacant)","Director","Partner","Accounts Officer","HR Officer","Administrator")
+                            departments    = @("Audit & Assurance","Advisory","Tax","HR & Administration","Accounts & Finance","Management","IT & Admin")
+                            users          = $uRows
+                        }
+                        Send-Json $Res 200 ($outCat | ConvertTo-Json -Depth 12)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/rbac/users/([^/]+)/effective$' -and $Method -eq "GET") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"Employee not found."}'; continue }
+                        $eff = Get-EffectiveUserPermissions $tu $db
+                        Send-Json $Res 200 ($eff | ConvertTo-Json -Depth 12)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/rbac/users/([^/]+)/profile$' -and $Method -eq "POST") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"Employee not found."}'; continue }
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $reason = if ($body.reason) { ([string]$body.reason).Trim() } else { "Hierarchy / Role Template update" }
+                        $prevDesig = Get-DefaultDesignation $tu
+                        $prevTpl   = Get-DefaultRoleTemplateName $tu
+                        if ($body.designation) {
+                            $tu | Add-Member -NotePropertyName "hierarchyDesignation" -NotePropertyValue ([string]$body.designation).Trim() -Force
+                            if ($prevDesig -ne [string]$body.designation) {
+                                Add-PermissionHistoryEntry $db $user $tu "Hierarchy:Designation" $prevDesig ([string]$body.designation) $reason
+                            }
+                        }
+                        if ($null -ne $body.department) { $tu | Add-Member -NotePropertyName "department" -NotePropertyValue ([string]$body.department).Trim() -Force }
+                        if ($null -ne $body.reportingSupervisorId) {
+                            $prevSup = if ($tu.PSObject.Properties.Name -contains 'reportingSupervisorId') { [string]$tu.reportingSupervisorId } else { "" }
+                            $tu | Add-Member -NotePropertyName "reportingSupervisorId" -NotePropertyValue ([string]$body.reportingSupervisorId).Trim() -Force
+                            if ($prevSup -ne [string]$body.reportingSupervisorId) {
+                                Add-PermissionHistoryEntry $db $user $tu "Hierarchy:ReportingSupervisor" (Get-UserNameById $db $prevSup) (Get-UserNameById $db ([string]$body.reportingSupervisorId)) $reason
+                            }
+                        }
+                        if ($body.roleTemplate) {
+                            $tu | Add-Member -NotePropertyName "roleTemplate" -NotePropertyValue ([string]$body.roleTemplate).Trim() -Force
+                            if ($body.resetOverrides -eq $true) {
+                                $tu | Add-Member -NotePropertyName "permissionOverrides" -NotePropertyValue ([PSCustomObject]@{ grant=@(); deny=@() }) -Force
+                            }
+                            if ($prevTpl -ne [string]$body.roleTemplate) {
+                                Add-PermissionHistoryEntry $db $user $tu "RoleTemplate" $prevTpl ([string]$body.roleTemplate) $reason
+                            }
+                        }
+                        $db.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        Add-AuditLog $db $user "RBAC_HIERARCHY_UPDATED" "user" $tu.id "Updated hierarchy/template for $($tu.fullName): desig=$($tu.hierarchyDesignation), tpl=$($tu.roleTemplate)"
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; effective=(Get-EffectiveUserPermissions $tu $db) } -Depth 12)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/rbac/users/([^/]+)/permissions$' -and $Method -eq "POST") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"Employee not found."}'; continue }
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $reason = if ($body.reason) { ([string]$body.reason).Trim() } else { "Access Control Checklist update" }
+                        $resSave = Save-UserPermissionChanges $tu $body.changes $reason $db $user
+                        $db.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 ($resSave | ConvertTo-Json -Depth 12)
+                        continue
+                    }
+
+                    if ($Path -eq "/api/rbac/bulk" -and $Method -eq "POST") {
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $uids = @($body.userIds | ForEach-Object { [string]$_ } | Where-Object { $_ -ne "" } | Select-Object -Unique)
+                        if ($uids.Count -eq 0) { Send-Json $Res 400 '{"error":"Select at least one employee for bulk permission update."}'; continue }
+                        $mode = [string]$body.mode # 'applyTemplate' | 'grant' | 'restrict' | 'resetDefaults'
+                        $reason = if ($body.reason) { ([string]$body.reason).Trim() } else { "Bulk RBAC update ($mode)" }
+                        $affected = 0; $totalChanges = 0; $lockedSkipped = @()
+                        foreach ($uid in $uids) {
+                            $tu = @($db.users | Where-Object { $_.id -eq $uid }) | Select-Object -First 1
+                            if ($null -eq $tu) { continue }
+                            if ($mode -eq "applyTemplate" -and $body.roleTemplate) {
+                                $prev = Get-DefaultRoleTemplateName $tu
+                                $tu | Add-Member -NotePropertyName "roleTemplate" -NotePropertyValue ([string]$body.roleTemplate) -Force
+                                $tu | Add-Member -NotePropertyName "permissionOverrides" -NotePropertyValue ([PSCustomObject]@{ grant=@(); deny=@() }) -Force
+                                Add-PermissionHistoryEntry $db $user $tu "Bulk:RoleTemplate" $prev ([string]$body.roleTemplate) $reason
+                                $affected++; $totalChanges++
+                            } elseif ($mode -eq "resetDefaults") {
+                                $tu | Add-Member -NotePropertyName "permissionOverrides" -NotePropertyValue ([PSCustomObject]@{ grant=@(); deny=@() }) -Force
+                                Add-PermissionHistoryEntry $db $user $tu "Bulk:ResetDefaults" "Custom Overrides" "Role Defaults" $reason
+                                $affected++; $totalChanges++
+                            } elseif ($mode -in @("grant","restrict") -and $body.permissionKeys) {
+                                $want = ($mode -eq "grant")
+                                $chs = @($body.permissionKeys | ForEach-Object { [PSCustomObject]@{ key=[string]$_; granted=$want } })
+                                $sr = Save-UserPermissionChanges $tu $chs $reason $db $user
+                                $totalChanges += $sr.appliedCount
+                                foreach ($bl in @($sr.blockedLocked)) { $lockedSkipped += "$($tu.fullName): $bl" }
+                                $affected++
+                            }
+                        }
+                        $db.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        Add-AuditLog $db $user "RBAC_BULK_UPDATE" "rbac" $mode "Bulk $mode on $affected employee(s), $totalChanges change(s)"
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; affectedEmployees=$affected; totalChanges=$totalChanges; lockedSkipped=$lockedSkipped } -Depth 8)
+                        continue
+                    }
+
+                    if ($Path -eq "/api/rbac/history" -and $Method -eq "GET") {
+                        $fEmp = [string]$Req.QueryString["employeeId"]
+                        $hist = @($db.permissionHistory)
+                        if ($fEmp) { $hist = @($hist | Where-Object { $_.employeeId -eq $fEmp }) }
+                        Send-Json $Res 200 (ConvertTo-Json @{ count=$hist.Count; history=@($hist | Select-Object -First 300) } -Depth 8)
+                        continue
+                    }
+                }
+
+                # --- PUBLIC HOLIDAYS (Strictly HR Officer & Administrator ONLY for Create/Edit/Delete!) ---
+                if ($Path -eq "/api/public-holidays" -and $Method -eq "GET") {
+                    $hols = @($db.publicHolidays | Sort-Object date)
+                    Send-Json $Res 200 (ConvertTo-Json @{ canManage=($user.role -in @("HR Officer","Administrator")); holidays=$hols } -Depth 8)
+                    continue
+                }
+                if ($Path -eq "/api/public-holidays" -and $Method -eq "POST") {
+                    if ($user.role -notin @("HR Officer","Administrator")) {
+                        Send-Json $Res 403 '{"error":"Prohibited Access: Only HR Officer and Administrator may create or edit Public Holidays."}'; continue
+                    }
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    if ([string]::IsNullOrWhiteSpace([string]$body.date) -or [string]::IsNullOrWhiteSpace([string]$body.name)) {
+                        Send-Json $Res 400 '{"error":"Holiday date and name are required."}'; continue
+                    }
+                    $now = Get-PktNow
+                    $hid = if ($body.id) { [string]$body.id } else { "HOL-" + (Get-Random -Minimum 10000 -Maximum 99999) }
+                    $list = New-Object System.Collections.ArrayList
+                    foreach ($h in @($db.publicHolidays | Where-Object { $_.id -ne $hid })) { [void]$list.Add($h) }
+                    $hol = [PSCustomObject]@{ id=$hid; date=([string]$body.date).Trim(); name=([string]$body.name).Trim(); category=$(if ($body.category) { [string]$body.category } else { "Gazetted Holiday" }); createdBy=$user.fullName; updatedAt=$now.utcIso }
+                    [void]$list.Add($hol)
+                    $db | Add-Member -NotePropertyName "publicHolidays" -NotePropertyValue $list.ToArray() -Force
+                    $db.updatedAt = $now.utcIso
+                    Add-AuditLog $db $user "PUBLIC_HOLIDAY_SAVED" "publicHoliday" $hid "Saved holiday $($hol.date) - $($hol.name)"
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; holiday=$hol } -Depth 6)
+                    continue
+                }
+                if ($Path -match '^/api/public-holidays/([^/]+)$' -and $Method -eq "DELETE") {
+                    if ($user.role -notin @("HR Officer","Administrator")) {
+                        Send-Json $Res 403 '{"error":"Prohibited Access: Only HR Officer and Administrator may delete Public Holidays."}'; continue
+                    }
+                    $hid = [Uri]::UnescapeDataString($Matches[1])
+                    $list = @($db.publicHolidays | Where-Object { $_.id -ne $hid })
+                    $db | Add-Member -NotePropertyName "publicHolidays" -NotePropertyValue $list -Force
+                    $db.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                    Add-AuditLog $db $user "PUBLIC_HOLIDAY_DELETED" "publicHoliday" $hid "Removed public holiday $hid"
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 '{"ok":true}'
                     continue
                 }
 

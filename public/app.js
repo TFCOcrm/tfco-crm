@@ -1620,6 +1620,7 @@ window.TFCO = (function () {
     if (window.TFCO_AIBOT) window.TFCO_AIBOT.renderTab(tab);
     if (window.TFCO_PLANNER) window.TFCO_PLANNER.renderTab(tab);
     if (window.TFCO_MOBILE_CRM) window.TFCO_MOBILE_CRM.renderTab(tab);
+    if (window.TFCO_RBAC) window.TFCO_RBAC.renderTab(tab);
   }
 
   // --- Bootstrap Auth & Listeners ---
@@ -1628,6 +1629,7 @@ window.TFCO = (function () {
     document.getElementById('authScreen').hidden = true;
     document.getElementById('appShell').hidden = false;
     renderHeader();
+    if (window.TFCO_RBAC) await window.TFCO_RBAC.applyMyEffectiveNav();
     if (window.TFCO_AIBOT) window.TFCO_AIBOT.init();
     let savedTab = '';
     try { savedTab = sessionStorage.getItem('tfco_active_tab') || ''; } catch {}
