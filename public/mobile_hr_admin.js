@@ -29,6 +29,7 @@ window.TFCO_MOBILE_CRM = (function () {
     catch (err) { host.innerHTML = `<div class="body"><div class="banner err">${esc(err.message)}</div></div>`; return; }
 
     const c = data.config || {};
+    const relHist = Array.isArray(c.releaseHistory) ? c.releaseHistory : (c.releaseHistory ? [c.releaseHistory] : []);
     const dlUrl = c.downloadPageUrl || (window.location.origin + '/mobile/download');
     const pwaUrl = c.pwaUrl || (window.location.origin + '/mobile/');
 
@@ -78,7 +79,7 @@ window.TFCO_MOBILE_CRM = (function () {
           <h3>Release History</h3>
           <table class="tbl">
             <thead><tr><th>Version</th><th>Release Date</th><th>Notes</th></tr></thead>
-            <tbody>${(c.releaseHistory || []).slice().reverse().map(r => `<tr><td class="mono"><b>v${esc(r.version)}</b></td><td class="mono">${esc(r.date)}</td><td>${esc(r.notes)}</td></tr>`).join('')}</tbody>
+            <tbody>${relHist.slice().reverse().map(r => `<tr><td class="mono"><b>v${esc(r.version)}</b></td><td class="mono">${esc(r.date)}</td><td>${esc(r.notes)}</td></tr>`).join('')}</tbody>
           </table>
         </div>
 
@@ -192,7 +193,7 @@ window.TFCO_MOBILE_CRM = (function () {
       return;
     }
 
-    ui.lastRecords = recData.records || [];
+    ui.lastRecords = Array.isArray(recData.records) ? recData.records : (recData.records ? [recData.records] : []);
     const users = (state.db && state.db.users) || [];
     const depts = [...new Set(users.map(u => u.department).filter(Boolean))];
 
@@ -266,7 +267,7 @@ window.TFCO_MOBILE_CRM = (function () {
                 ${r.photoReference ? `<button type="button" class="btn small" style="margin-top:4px;font-size:11px" data-act="att-view-photo" data-arg="${esc(r.photoReference)}">View Photo</button>` : ''}
               </td>
               <td class="meta">
-                ${(r.flags || []).length ? `<div style="color:#b45309">${esc(r.flags.join('; '))}</div>` : 'Clean'}
+                ${(Array.isArray(r.flags) ? r.flags : (r.flags ? [r.flags] : [])).length ? `<div style="color:#b45309">${esc((Array.isArray(r.flags) ? r.flags : [r.flags]).join('; '))}</div>` : 'Clean'}
                 ${r.explanation ? `<div>Staff: "${esc(r.explanation)}"</div>` : ''}
                 ${r.hrRemarks ? `<div style="color:#0f2942">HR: "${esc(r.hrRemarks)}"</div>` : ''}
               </td>

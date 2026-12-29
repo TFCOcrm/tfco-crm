@@ -62,7 +62,13 @@
   async function loadBootstrap() {
     if (!app.token) { render(); return; }
     try {
-      app.boot = await api('/api/mobile/bootstrap');
+      const b = await api('/api/mobile/bootstrap');
+      const toArr = v => Array.isArray(v) ? v : (v ? [v] : []);
+      b.recentHistory = toArr(b.recentHistory);
+      b.clients = toArr(b.clients);
+      b.engagements = toArr(b.engagements);
+      b.modules = toArr(b.modules);
+      app.boot = b;
     } catch (err) {
       app.msg = { type: 'err', text: err.message };
     }
