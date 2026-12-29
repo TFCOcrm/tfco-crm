@@ -55,17 +55,19 @@ window.TFCO_MOBILE_CRM = (function () {
             <div class="meta" style="margin-top:6px">Staff scan once to install TFCO Mobile:<br><a href="${esc(dlUrl)}" target="_blank" rel="noopener"><b>${esc(dlUrl)}</b></a></div>
           </div>
 
+          ${data.canAdmin ? `
           <div class="card" style="padding:16px;border:1px solid #0d9488;border-radius:10px;background:#f0fdfa">
-            <h3 style="margin-top:0">2. Office Reception Attendance QR</h3>
+            <h3 style="margin-top:0">2. Office Reception Attendance QR <span class="pill" style="font-size:10px">Admin &amp; HR Only</span></h3>
             <div id="tfcoReceptionQrBox" style="display:inline-block;padding:12px;background:#fff;border:1px solid #cbd5e1;border-radius:10px;margin:6px 0"></div>
             <div class="meta" style="margin-top:6px">
               <b>Single QR for BOTH Check-In &amp; Check-Out</b> (place at office reception). Runs <b>4-Way Matching</b>: Employee ID + Reception QR + GPS + Office Router IP (${c.requireOfficeRouterIp ? '<span class="pill good">Wi-Fi Check ON</span>' : '<span class="pill warn">Wi-Fi Check OFF (Capture in Office)</span>'}).
             </div>
             <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
               <button type="button" class="btn small primary" id="mcPrintRecQrBtn">🖨 Print Reception QR Poster</button>
-              ${data.canAdmin ? `<button type="button" class="btn small" id="mcRegenQrBtn" title="Revokes old printed QR and generates a new one">↻ Regenerate QR</button>` : ''}
+              <button type="button" class="btn small" id="mcRegenQrBtn" title="Revokes old printed QR and generates a new one">↻ Regenerate QR</button>
             </div>
           </div>
+          ` : ''}
 
           <div class="card" style="padding:16px;border:1px solid #e2e8f0;border-radius:10px;background:#fff">
             <h3 style="margin-top:0">Download &amp; Install</h3>

@@ -4108,9 +4108,30 @@ try {
 
                 if ($Path -eq "/api/mobile/config" -and $Method -eq "GET") {
                     $mcfg = Get-MobileConfig $db
+                    $isAdminOrHr = ($user.role -in @("Administrator","HR Officer"))
+                    $safeCfg = $mcfg
+                    if (-not $isAdminOrHr) {
+                        # Never expose Office Reception QR token or Office Router IPs to non-Admin/non-HR users!
+                        $safeCfg = [PSCustomObject]@{
+                            appName             = $mcfg.appName
+                            tagline             = $mcfg.tagline
+                            version             = $mcfg.version
+                            releaseDate         = $mcfg.releaseDate
+                            serviceEnabled      = $mcfg.serviceEnabled
+                            pwaUrl              = $mcfg.pwaUrl
+                            downloadPageUrl     = $mcfg.downloadPageUrl
+                            androidDownloadUrl  = $mcfg.androidDownloadUrl
+                            iphoneDownloadUrl   = $mcfg.iphoneDownloadUrl
+                            androidStatus       = $mcfg.androidStatus
+                            iphoneStatus        = $mcfg.iphoneStatus
+                            installInstructions = $mcfg.installInstructions
+                            supportInfo         = $mcfg.supportInfo
+                            releaseHistory      = $mcfg.releaseHistory
+                        }
+                    }
                     $out = [PSCustomObject]@{
-                        config   = $mcfg
-                        canAdmin = ($user.role -in @("Administrator","HR Officer"))
+                        config   = $safeCfg
+                        canAdmin = $isAdminOrHr
                         status   = if ($mcfg.serviceEnabled) { "Online" } else { "Paused" }
                     }
                     Send-Json $Res 200 ($out | ConvertTo-Json -Depth 8)
