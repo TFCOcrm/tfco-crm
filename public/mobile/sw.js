@@ -1,5 +1,5 @@
-const CACHE_NAME = 'tfco-mobile-v1.0.4';
-const SHELL = ['/mobile/', '/mobile/index.html', '/mobile/mobile.css', '/mobile/mobile.js', '/mobile/manifest.json', '/logo.png'];
+const CACHE_NAME = 'tfco-mobile-v1.0.5';
+const SHELL = ['/mobile/', '/mobile/index.html', '/mobile/mobile.css', '/mobile/jsqr.min.js', '/mobile/mobile.js', '/mobile/manifest.json', '/logo.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

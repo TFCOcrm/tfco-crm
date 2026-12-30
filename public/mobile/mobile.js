@@ -30,6 +30,8 @@
     gpsErr: '',
     gpsBusy: false,
     camStream: null,
+    qrScanning: false,
+    qrScanTimer: null,
     photoDataUrl: '',
     busy: false,
     msg: null, // { type: 'good'|'warn'|'err', text }
@@ -63,9 +65,85 @@
   }
 
   function stopCamera() {
+    if (app.qrScanTimer) { clearInterval(app.qrScanTimer); app.qrScanTimer = null; }
+    app.qrScanning = false;
     if (app.camStream) {
       try { app.camStream.getTracks().forEach(t => t.stop()); } catch {}
       app.camStream = null;
+    }
+  }
+
+  function extractQrToken(raw) {
+    const s = String(raw || '').trim();
+    if (!s) return '';
+    try {
+      if (s.includes('qr=')) {
+        const u = new URL(s.startsWith('http') ? s : ('https://crm.tanveerfaisalco.com/' + s.replace(/^\/+/, '')));
+        const q = u.searchParams.get('qr');
+        if (q) return q.trim();
+      }
+    } catch {}
+    return s;
+  }
+
+  async function startQrScanner() {
+    stopCamera();
+    app.msg = null;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      app.msg = { type: 'err', text: 'Camera QR scanning requires HTTPS in Chrome or Safari. You can also scan the Reception QR using your phone camera app directly.' };
+      render(); return;
+    }
+    try {
+      app.camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+      app.qrScanning = true;
+      render();
+      const vid = document.getElementById('mQrVideo');
+      if (vid) { vid.srcObject = app.camStream; await vid.play().catch(() => {}); }
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const detector = ('BarcodeDetector' in window) ? new window.BarcodeDetector({ formats: ['qr_code'] }) : null;
+
+      app.qrScanTimer = setInterval(async () => {
+        const v = document.getElementById('mQrVideo');
+        if (!v || !v.videoWidth || !app.qrScanning) return;
+        let found = '';
+        try {
+          if (detector) {
+            const codes = await detector.detect(v);
+            if (codes && codes.length) found = codes[0].rawValue || '';
+          }
+          if (!found && window.jsQR) {
+            canvas.width = v.videoWidth;
+            canvas.height = v.videoHeight;
+            ctx.drawImage(v, 0, 0, canvas.width, canvas.height);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+            if (code && code.data) found = code.data;
+          }
+        } catch {}
+        if (found) {
+          const tok = extractQrToken(found);
+          stopCamera();
+          app.scannedQr = tok;
+          try { sessionStorage.setItem(QR_KEY, tok); } catch {}
+          app.locType = 'TFCO Office';
+          app.verMethod = 'GPS';
+          const hasOpen = !!(app.boot && app.boot.activeSession);
+          app.view = hasOpen ? 'checkout' : 'checkin';
+          app.msg = {
+            type: 'good',
+            text: hasOpen
+              ? '✓ Office Reception QR Scanned — Ready for Check-Out (4-Way Verification Active).'
+              : '✓ Office Reception QR Scanned — Ready for Office Check-In (4-Way Verification Active).'
+          };
+          requestGps();
+          render();
+        }
+      }, 280);
+    } catch (err) {
+      app.qrScanning = false;
+      app.msg = { type: 'err', text: 'Camera permission denied or unavailable: ' + (err.message || '') };
+      render();
     }
   }
 
@@ -305,16 +383,19 @@
               <span class="m-pill ${act.approvalStatus === 'Approved' ? 'good' : 'warn'}">${esc(act.approvalStatus)}</span>
               <span class="m-meta">${esc(act.workLocationType)}${act.clientName ? ' (' + esc(act.clientName) + ')' : ''}</span>
             </div>
-            <button class="m-btn warn" data-mact="go-checkout" style="margin-top:8px">Check Out Now</button>
+            <button class="m-btn primary" data-mact="scan-qr" style="margin-top:8px">📷 Scan Office Reception QR (Check Out)</button>
+            <button class="m-btn warn" data-mact="go-checkout" style="margin-top:6px">Check Out Manually</button>
           ` : tod ? `
             <div style="margin:6px 0">
               <span class="m-pill good">Completed</span>
               <span class="m-meta">In: ${esc(tod.checkInShortPkt)} · Out: ${esc(tod.checkOutShortPkt)} · Duration: <b>${esc(tod.durationDisplay)}</b></span>
             </div>
-            <button class="m-btn primary" data-mact="go-checkin" style="margin-top:8px">Start New Check-In</button>
+            <button class="m-btn primary" data-mact="scan-qr" style="margin-top:8px">📷 Scan Office Reception QR</button>
+            <button class="m-btn" data-mact="go-checkin" style="margin-top:6px">Start New Check-In</button>
           ` : `
             <div style="margin:6px 0"><span class="m-pill warn">Not Checked In Yet</span></div>
-            <button class="m-btn good" data-mact="go-checkin" style="margin-top:8px">Check In Now (GPS / Camera)</button>
+            <button class="m-btn primary" data-mact="scan-qr" style="margin-top:8px">📷 Scan Office Reception QR (Check In)</button>
+            <button class="m-btn good" data-mact="go-checkin" style="margin-top:6px">Check In (GPS / Client Site / Camera)</button>
           `}
         </div>
       </div>
@@ -355,6 +436,14 @@
             <option value="Other Authorized Location"${app.locType === 'Other Authorized Location' ? ' selected' : ''}>Other Authorized Location</option>
           </select>
         </div>
+
+        ${app.locType === 'TFCO Office' ? `
+          <div style="margin-bottom:10px">
+            ${app.scannedQr
+              ? `<div class="m-banner good">✓ <b>Office Reception QR Verified</b> · Ready for 4-Way Check-In</div>`
+              : `<button type="button" class="m-btn primary" data-mact="scan-qr">📷 Scan Office Reception QR Code</button>`}
+          </div>
+        ` : ''}
 
         ${app.locType !== 'TFCO Office' ? `
           <div class="m-fld">
@@ -446,7 +535,10 @@
         <div class="m-row"><span class="m-meta">Work Location</span><b>${esc(act.workLocationType)}${act.clientName ? ' (' + esc(act.clientName) + ')' : ''}</b></div>
         <div class="m-row"><span class="m-meta">Verification</span><span class="m-pill ${act.approvalStatus === 'Approved' ? 'good' : 'warn'}">${esc(act.verificationMethod)} · ${esc(act.approvalStatus)}</span></div>
 
-        <div style="margin-top:12px">
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          ${app.scannedQr
+            ? `<div class="m-banner good">✓ <b>Office Reception QR Verified</b> · Ready for 4-Way Check-Out</div>`
+            : `<button type="button" class="m-btn primary" data-mact="scan-qr">📷 Scan Office Reception QR Code</button>`}
           <button type="button" class="m-btn" data-mact="get-gps" ${app.gpsBusy ? 'disabled' : ''}>
             ${app.gpsBusy ? 'Capturing GPS...' : (app.gps ? '✓ GPS Ready (' + app.gps.lat + ', ' + app.gps.lng + ')' : '📍 Capture Check-Out GPS (Optional)')}
           </button>
@@ -563,7 +655,14 @@
       </div>
       <div class="m-body">
         ${app.msg ? `<div class="m-banner ${app.msg.type}">${esc(app.msg.text)}</div>` : ''}
-        ${content}
+        ${app.qrScanning ? `
+          <div class="m-card" style="border:2px solid var(--navy)">
+            <h2>Scan Office Reception QR</h2>
+            <p class="m-meta" style="margin:0 0 8px">Point your camera at the printed TFCO Office Reception QR poster.</p>
+            <div class="m-cam-box"><video id="mQrVideo" autoplay playsinline muted></video></div>
+            <button type="button" class="m-btn warn" data-mact="stop-qr">Cancel Scanner</button>
+          </div>
+        ` : content}
       </div>
       <div class="m-nav">
         <button class="${app.view === 'home' ? 'on' : ''}" data-mact="nav" data-arg="home">Home</button>
@@ -575,7 +674,7 @@
     `;
     bindEvents();
     if (app.camStream) {
-      const vid = document.getElementById('mCamVideo');
+      const vid = document.getElementById(app.qrScanning ? 'mQrVideo' : 'mCamVideo');
       if (vid && !vid.srcObject) { vid.srcObject = app.camStream; vid.play().catch(() => {}); }
     }
   }
@@ -666,6 +765,8 @@
     else if (act === 'go-checkin') { stopCamera(); app.msg = null; app.view = 'checkin'; render(); }
     else if (act === 'go-checkout') { stopCamera(); app.msg = null; app.view = 'checkout'; render(); }
     else if (act === 'get-gps') { requestGps(); }
+    else if (act === 'scan-qr') { startQrScanner(); }
+    else if (act === 'stop-qr') { stopCamera(); render(); }
     else if (act === 'start-cam') { startLiveCamera(); }
     else if (act === 'snap-cam') { captureLiveFrame(); }
     else if (act === 'submit-checkin') { submitCheckIn(); }
