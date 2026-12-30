@@ -12,7 +12,7 @@ window.TFCO_RBAC = (function () {
   const { state, esc, showToast, showModal, closeModal, api } = T;
 
   const ui = {
-    subTab: 'accounts', // 'accounts' | 'hierarchy' | 'checklist' | 'bulk' | 'history' | 'holidays'
+    subTab: 'loginmgmt', // 'loginmgmt' | 'hierarchy' | 'checklist' | 'bulk' | 'history' | 'authhist' | 'holidays' | 'accounts'
     catData: null,
     selectedUserId: '',
     userSearch: '',
@@ -50,12 +50,14 @@ window.TFCO_RBAC = (function () {
     bar.hidden = false;
 
     const tabs = [
-      { id:'accounts',  label:'User Accounts & Audit Logs' },
+      { id:'loginmgmt', label:'User Login & Password Management' },
       { id:'hierarchy', label:'Roles & Hierarchy' },
       { id:'checklist', label:'Access Control Checklist' },
       { id:'bulk',      label:'Bulk Permissions' },
       { id:'history',   label:'Permission History' },
-      { id:'holidays',  label:'Public Holidays' }
+      { id:'authhist',  label:'Authentication History' },
+      { id:'holidays',  label:'Public Holidays' },
+      { id:'accounts',  label:'Legacy Accounts & Audit Logs' }
     ];
     bar.innerHTML = `<span style="font-weight:700;font-size:12px;color:#0f2942;margin-right:6px">Users &amp; Logs:</span>` +
       tabs.map(t => `<button type="button" class="btn small ${ui.subTab === t.id ? 'primary' : ''}" data-rbtab="${t.id}">${esc(t.label)}</button>`).join('');
@@ -84,6 +86,8 @@ window.TFCO_RBAC = (function () {
     if (!host) return;
     host.innerHTML = `<div class="body"><div class="meta">Loading...</div></div>`;
     try {
+      if (ui.subTab === 'loginmgmt' && window.TFCO_AUTH_MGMT) { await window.TFCO_AUTH_MGMT.renderLoginMgmtTab(host); return; }
+      if (ui.subTab === 'authhist' && window.TFCO_AUTH_MGMT) { await window.TFCO_AUTH_MGMT.renderAuthHistoryTab(host); return; }
       await loadCatalog(false);
       if (ui.subTab === 'hierarchy') renderHierarchyTab(host);
       else if (ui.subTab === 'checklist') await renderChecklistTab(host);
@@ -753,6 +757,7 @@ window.TFCO_RBAC = (function () {
 
   // Apply effective RBAC permissions to main nav (hides Compliances for HR/Accounts, applies user overrides!)
   async function applyMyEffectiveNav() {
+    if (window.TFCO_AUTH_MGMT) window.TFCO_AUTH_MGMT.ensureSelfChangePasswordBtn();
     try {
       const eff = await api('/api/rbac/my-effective');
       state.effectiveRbac = eff;

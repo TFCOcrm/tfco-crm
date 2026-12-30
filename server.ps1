@@ -40,6 +40,8 @@ $MobileAttEnginePath = Join-Path $RootDir "engine\mobile_attendance_engine.ps1"
 if (Test-Path $MobileAttEnginePath) { . $MobileAttEnginePath }
 $RbacEnginePath = Join-Path $RootDir "engine\rbac_hierarchy_engine.ps1"
 if (Test-Path $RbacEnginePath) { . $RbacEnginePath }
+$AuthMgmtEnginePath = Join-Path $RootDir "engine\auth_management_engine.ps1"
+if (Test-Path $AuthMgmtEnginePath) { . $AuthMgmtEnginePath }
 
 # --- Crypto Helpers (SHA-256 salted password hashing) ---
 function New-Salt {
@@ -674,31 +676,72 @@ try {
                 continue
             }
 
+            # --- Public Single-Use Password Setup / Reset Endpoints ---
+            if ($Path -eq "/api/auth/token-info" -and $Method -eq "GET") {
+                $dbTok = Read-Db
+                $rawTok = [string]$Req.QueryString["token"]
+                $st = Get-PasswordTokenStatus $dbTok $rawTok
+                if (-not $st.valid) { Send-Json $Res 400 (ConvertTo-Json @{ valid=$false; error=$st.error } -Depth 4); continue }
+                Send-Json $Res 200 (ConvertTo-Json @{ valid=$true; employeeName=$st.employeeName; purpose=$st.purpose; expiresAtPkt=$st.expiresAtPkt } -Depth 4)
+                continue
+            }
+
+            if ($Path -eq "/api/auth/complete-password" -and $Method -eq "POST") {
+                $dbTok = Read-Db
+                $body = Get-RequestBody $Req | ConvertFrom-Json
+                $cRes = Complete-PasswordToken $dbTok $Sessions ([string]$body.token) ([string]$body.verifyIdentity) ([string]$body.newPassword) ([string]$body.confirmPassword)
+                if ($cRes.error) {
+                    $sc = if ($cRes.code) { [int]$cRes.code } else { 400 }
+                    Send-Json $Res $sc (ConvertTo-Json @{ error=$cRes.error } -Depth 4); continue
+                }
+                Write-DbRaw ($dbTok | ConvertTo-Json -Depth 25)
+                Send-Json $Res 200 ($cRes | ConvertTo-Json -Depth 6)
+                continue
+            }
+
             # --- Auth: Login ---
             if ($Path -eq "/api/auth/login" -and $Method -eq "POST") {
                 $body = Get-RequestBody $Req | ConvertFrom-Json
                 $db = Read-Db
                 $uname = ([string]$body.username).Trim().ToLowerInvariant()
                 $pass  = [string]$body.password
+                $rlErr = Test-LoginRateLimit $uname
+                if ($rlErr) { Send-Json $Res 429 (ConvertTo-Json @{ error=$rlErr } -Depth 4); continue }
                 $u = @($db.users) | Where-Object { $_.username.ToLowerInvariant() -eq $uname } | Select-Object -First 1
-                if ($null -eq $u -or -not $u.active) {
-                    Send-Json $Res 401 '{"error":"Invalid username or inactive account."}'
+                $acSt = if ($null -ne $u) { Get-UserAccountStatus $u } else { "Unknown" }
+                if ($null -eq $u -or -not $u.active -or $acSt -in @("Inactive","Suspended","Pending Setup")) {
+                    Register-LoginAttempt $uname $false
+                    if ($null -ne $u) {
+                        Add-AuthHistoryEntry $db $u.id ([string]$u.staffId) $u.username "LOGIN_FAILED" $u.fullName "Blocked ($acSt)" "Account not active"
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    }
+                    $errMsg = if ($acSt -eq "Pending Setup") { "Account setup pending. Please use your single-use password setup link." }
+                              elseif ($acSt -eq "Suspended") { "Account is suspended. Please contact the CRM Administrator." }
+                              else { "Invalid username or inactive account." }
+                    Send-Json $Res 401 (ConvertTo-Json @{ error=$errMsg } -Depth 4)
                     continue
                 }
                 $calc = Get-PasswordHash $pass $u.passwordSalt
-                if ($calc -ne $u.passwordHash) {
+                if ([string]::IsNullOrWhiteSpace([string]$u.passwordHash) -or $calc -ne $u.passwordHash) {
+                    Register-LoginAttempt $uname $false
                     Add-AuditLog $db $u "LOGIN_FAILED" "auth" $u.id "Failed login attempt for $($u.username)"
+                    Add-AuthHistoryEntry $db $u.id ([string]$u.staffId) $u.username "LOGIN_FAILED" $u.fullName "Invalid Password" ""
                     Write-DbRaw ($db | ConvertTo-Json -Depth 25)
                     Send-Json $Res 401 '{"error":"Invalid username or password."}'
                     continue
                 }
+                Register-LoginAttempt $uname $true
+                $nowPkt = Get-PktNow
+                $u | Add-Member -NotePropertyName "lastLoginPkt" -NotePropertyValue $nowPkt.pktFull -Force
+                $u | Add-Member -NotePropertyName "lastLoginUtc" -NotePropertyValue $nowPkt.utcIso -Force
                 $tok = New-SessionToken
                 $Sessions[$tok] = @{ userId = $u.id; expires = (Get-Date).AddHours(12) }
                 Add-AuditLog $db $u "LOGIN" "auth" $u.id "User signed in ($($u.role))"
+                Add-AuthHistoryEntry $db $u.id ([string]$u.staffId) $u.username "LOGIN_SUCCESS" $u.fullName "Success" ""
                 Write-DbRaw ($db | ConvertTo-Json -Depth 25)
                 $resp = @{
                     token = $tok
-                    user  = @{ id=$u.id; username=$u.username; fullName=$u.fullName; email=$u.email; role=$u.role }
+                    user  = @{ id=$u.id; username=$u.username; fullName=$u.fullName; email=$u.email; role=$u.role; passwordStatus=(Get-UserPasswordStatus $u) }
                     perms = $RolePerms[$u.role]
                 } | ConvertTo-Json -Depth 6
                 Send-Json $Res 200 $resp
@@ -4593,6 +4636,223 @@ try {
                     Write-DbRaw ($db | ConvertTo-Json -Depth 25)
                     Send-Json $Res 200 '{"ok":true}'
                     continue
+                }
+
+                # --- SELF-SERVICE PASSWORD CHANGE (All Authenticated Users — Own Account Only!) ---
+                if ($Path -eq "/api/auth/change-password" -and $Method -eq "POST") {
+                    $body = Get-RequestBody $Req | ConvertFrom-Json
+                    $curPass = [string]$body.currentPassword
+                    $newPass = [string]$body.newPassword
+                    $cnfPass = [string]$body.confirmPassword
+                    $calcCur = Get-PasswordHash $curPass $user.passwordSalt
+                    if ($calcCur -ne $user.passwordHash) {
+                        Add-AuthHistoryEntry $db $user.id ([string]$user.staffId) $user.username "SELF_PASSWORD_CHANGE_FAILED" $user.fullName "Wrong current password" ""
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 403 '{"error":"Current password is incorrect."}'; continue
+                    }
+                    if ($newPass -cne $cnfPass) { Send-Json $Res 400 '{"error":"New password and confirmation do not match."}'; continue }
+                    $polErr = Test-PasswordPolicy $newPass
+                    if ($polErr) { Send-Json $Res 400 (ConvertTo-Json @{ error=$polErr } -Depth 4); continue }
+                    $salt = New-Salt
+                    $user | Add-Member -NotePropertyName "passwordSalt"   -NotePropertyValue $salt -Force
+                    $user | Add-Member -NotePropertyName "passwordHash"   -NotePropertyValue (Get-PasswordHash $newPass $salt) -Force
+                    $user | Add-Member -NotePropertyName "passwordStatus" -NotePropertyValue "Active" -Force
+                    Add-AuthHistoryEntry $db $user.id ([string]$user.staffId) $user.username "SELF_PASSWORD_CHANGED" $user.fullName "Success" "Self-service password update"
+                    Add-AuditLog $db $user "SELF_PASSWORD_CHANGED" "user" $user.id "User changed their own password"
+                    Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                    Send-Json $Res 200 '{"ok":true,"message":"Your password has been updated for both TFCO Web CRM and TFCO Mobile."}'
+                    continue
+                }
+
+                # --- ADMIN-ONLY USER LOGIN, PASSWORD RESET & AUTHENTICATION HISTORY APIs ---
+                if ($Path -like "/api/admin/*") {
+                    if ($user.role -ne "Administrator") {
+                        Send-Json $Res 403 '{"error":"Prohibited Access: User Login & Password Management is strictly restricted to CRM Administrator."}'; continue
+                    }
+
+                    if ($Path -eq "/api/admin/users" -and $Method -eq "GET") {
+                        $nowUtc = [DateTime]::UtcNow
+                        $rows = @($db.users | Where-Object { $_.deleted -ne $true } | ForEach-Object {
+                            $uObj = $_
+                            $sc = Get-StaffClassification ([string]$uObj.staffId) ([string]$uObj.role)
+                            $actTok = @($db.passwordTokens | Where-Object { $_.userId -eq $uObj.id -and -not $_.used -and -not $_.revoked -and ([DateTime]::Parse($_.expiresAtUtc).ToUniversalTime() -gt $nowUtc) } | Select-Object -Last 1) | Select-Object -First 1
+                            $sessCount = @($Sessions.Keys | Where-Object { $Sessions[$_].userId -eq $uObj.id }).Count
+                            [PSCustomObject]@{
+                                id                  = $uObj.id
+                                staffId             = if ($uObj.staffId) { [string]$uObj.staffId } else { [string]$uObj.username }
+                                fullName            = [string]$uObj.fullName
+                                username            = [string]$uObj.username
+                                email               = [string]$uObj.email
+                                department          = if ($uObj.department) { [string]$uObj.department } else { "" }
+                                designation         = Get-DefaultDesignation $uObj
+                                staffPrefix         = $sc.prefix
+                                staffClassification = $sc.label
+                                role                = [string]$uObj.role
+                                roleTemplate        = Get-DefaultRoleTemplateName $uObj
+                                accountStatus       = Get-UserAccountStatus $uObj
+                                passwordStatus      = Get-UserPasswordStatus $uObj
+                                lastLoginPkt        = if ($uObj.PSObject.Properties.Name -contains 'lastLoginPkt') { [string]$uObj.lastLoginPkt } else { "Never" }
+                                activeSessions      = $sessCount
+                                activeToken         = if ($null -ne $actTok) { [PSCustomObject]@{ tokenId=$actTok.tokenId; purpose=$actTok.purpose; expiresAtPkt=$actTok.expiresAtPkt } } else { $null }
+                            }
+                        })
+                        Send-Json $Res 200 (ConvertTo-Json @{ count=$rows.Count; users=$rows } -Depth 10)
+                        continue
+                    }
+
+                    if ($Path -eq "/api/admin/users/create" -and $Method -eq "POST") {
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $uname = ([string]$body.username).Trim().ToLowerInvariant()
+                        $fname = ([string]$body.fullName).Trim()
+                        $sid   = ([string]$body.staffId).Trim().ToUpperInvariant()
+                        $email = ([string]$body.email).Trim()
+                        $role  = if ($body.role) { ([string]$body.role).Trim() } else { "Associate" }
+                        $tpl   = if ($body.roleTemplate) { ([string]$body.roleTemplate).Trim() } else { $role }
+                        if ([string]::IsNullOrWhiteSpace($uname) -or [string]::IsNullOrWhiteSpace($fname) -or [string]::IsNullOrWhiteSpace($sid)) {
+                            Send-Json $Res 400 '{"error":"Employee ID, Employee Name, and Username are required."}'; continue
+                        }
+                        if ($uname -notmatch '^[a-z0-9._-]{3,32}$') {
+                            Send-Json $Res 400 '{"error":"Username must be 3-32 characters (letters, numbers, dot, underscore, hyphen)."}'; continue
+                        }
+                        if (@($db.users | Where-Object { $_.username.ToLowerInvariant() -eq $uname }).Count -gt 0) {
+                            Send-Json $Res 409 '{"error":"Username already exists. Please choose a unique username."}'; continue
+                        }
+                        if (@($db.users | Where-Object { $_.staffId -and $_.staffId.ToUpperInvariant() -eq $sid }).Count -gt 0) {
+                            Send-Json $Res 409 '{"error":"A CRM login already exists for this Employee ID. Use Manage Account instead of creating a duplicate."}'; continue
+                        }
+
+                        $now = Get-PktNow
+                        $uid = "usr-" + (Get-Date -Format "yyyyMMddHHmmss") + "-" + (Get-Random -Minimum 10 -Maximum 99)
+                        $newU = [PSCustomObject]@{
+                            id                   = $uid
+                            staffId              = $sid
+                            username             = $uname
+                            fullName             = $fname
+                            email                = $email
+                            department           = if ($body.department) { ([string]$body.department).Trim() } else { "" }
+                            designation          = if ($body.designation) { ([string]$body.designation).Trim() } else { $role }
+                            hierarchyDesignation = if ($body.designation) { ([string]$body.designation).Trim() } else { $role }
+                            role                 = $role
+                            roleTemplate         = $tpl
+                            empCategory          = (Get-StaffClassification $sid $role).prefix
+                            active               = $false
+                            accountStatus        = "Pending Setup"
+                            passwordStatus       = "Setup Pending"
+                            passwordSalt         = ""
+                            passwordHash         = ""
+                            lastLoginPkt         = "Never"
+                            createdAt            = $now.utcIso
+                        }
+                        $uList = New-Object System.Collections.ArrayList
+                        foreach ($x in @($db.users)) { if ($null -ne $x) { [void]$uList.Add($x) } }
+                        [void]$uList.Add($newU)
+                        $db | Add-Member -NotePropertyName "users" -NotePropertyValue $uList.ToArray() -Force
+                        Add-AuthHistoryEntry $db $uid $sid $uname "USER_ACCOUNT_CREATED" $user.fullName "Pending Setup" "Role: $role, Template: $tpl"
+                        Add-AuditLog $db $user "USER_ACCOUNT_CREATED" "user" $uid "Created login $uname ($sid, $role) — Pending Password Setup"
+
+                        $baseUrl = if ($body.baseUrl) { [string]$body.baseUrl } else { "https://crm.tanveerfaisalco.com" }
+                        $tokRes = New-PasswordActionToken $db $newU $user "setup" 24 "Initial account password setup" $baseUrl
+                        $db.updatedAt = $now.utcIso
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; userId=$uid; username=$uname; staffId=$sid; setupLink=$tokRes.link; expiresAtPkt=$tokRes.expiresAtPkt; tokenId=$tokRes.tokenId } -Depth 8)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/admin/users/([^/]+)/reset-link$' -and $Method -eq "POST") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"User not found."}'; continue }
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $purpose = if ($body.purpose -in @("setup","reset","assisted-recovery")) { [string]$body.purpose } else { "reset" }
+                        $hrs = if ($body.expiryHours) { [int]$body.expiryHours } else { if ($purpose -eq "setup") { 24 } else { 2 } }
+                        $reason = if ($body.reason) { ([string]$body.reason).Trim() } else { "Administrator initiated $purpose" }
+                        if ($purpose -eq "assisted-recovery" -and (-not $body.identityVerified -or [string]::IsNullOrWhiteSpace($reason))) {
+                            Send-Json $Res 400 '{"error":"Administrator-assisted recovery requires confirming identity verification and entering a reason."}'; continue
+                        }
+                        $baseUrl = if ($body.baseUrl) { [string]$body.baseUrl } else { "https://crm.tanveerfaisalco.com" }
+                        $tokRes = New-PasswordActionToken $db $tu $user $purpose $hrs $reason $baseUrl
+                        $db.updatedAt = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 ($tokRes | ConvertTo-Json -Depth 6)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/admin/users/([^/]+)/revoke-token$' -and $Method -eq "POST") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"User not found."}'; continue }
+                        $cnt = 0
+                        foreach ($t in @($db.passwordTokens | Where-Object { $_.userId -eq $tid -and -not $_.used -and -not $_.revoked })) {
+                            $t | Add-Member -NotePropertyName "revoked" -NotePropertyValue $true -Force
+                            $cnt++
+                        }
+                        Add-AuthHistoryEntry $db $tu.id ([string]$tu.staffId) $tu.username "PASSWORD_TOKEN_REVOKED" $user.fullName "Revoked $cnt unused link(s)" ""
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; revokedCount=$cnt } -Depth 4)
+                        continue
+                    }
+
+                    if ($Path -match '^/api/admin/users/([^/]+)/status$' -and $Method -eq "POST") {
+                        $tid = [Uri]::UnescapeDataString($Matches[1])
+                        $tu = @($db.users | Where-Object { $_.id -eq $tid }) | Select-Object -First 1
+                        if ($null -eq $tu) { Send-Json $Res 404 '{"error":"User not found."}'; continue }
+                        $body = Get-RequestBody $Req | ConvertFrom-Json
+                        $act = [string]$body.action
+                        $reason = if ($body.reason) { ([string]$body.reason).Trim() } else { "Administrator action ($act)" }
+                        if ($tu.id -eq $user.id -and $act -in @("suspend","deactivate")) {
+                            Send-Json $Res 400 '{"error":"You cannot suspend or deactivate your own Administrator account."}'; continue
+                        }
+                        $revoked = 0; $histAct = ""
+                        switch ($act) {
+                            "activate" {
+                                $tu | Add-Member -NotePropertyName "accountStatus" -NotePropertyValue "Active" -Force
+                                $tu | Add-Member -NotePropertyName "active" -NotePropertyValue $true -Force
+                                $histAct = "ACCOUNT_ACTIVATED"
+                            }
+                            "reactivate" {
+                                $tu | Add-Member -NotePropertyName "accountStatus" -NotePropertyValue "Active" -Force
+                                $tu | Add-Member -NotePropertyName "active" -NotePropertyValue $true -Force
+                                $histAct = "ACCOUNT_REACTIVATED"
+                            }
+                            "suspend" {
+                                $tu | Add-Member -NotePropertyName "accountStatus" -NotePropertyValue "Suspended" -Force
+                                $tu | Add-Member -NotePropertyName "active" -NotePropertyValue $false -Force
+                                $revoked = Revoke-UserAllSessions $Sessions $tu.id
+                                $histAct = "ACCOUNT_SUSPENDED"
+                            }
+                            "deactivate" {
+                                $tu | Add-Member -NotePropertyName "accountStatus" -NotePropertyValue "Inactive" -Force
+                                $tu | Add-Member -NotePropertyName "active" -NotePropertyValue $false -Force
+                                $revoked = Revoke-UserAllSessions $Sessions $tu.id
+                                $histAct = "ACCOUNT_DEACTIVATED"
+                            }
+                            "requireReset" {
+                                $tu | Add-Member -NotePropertyName "passwordStatus" -NotePropertyValue "Reset Required" -Force
+                                $revoked = Revoke-UserAllSessions $Sessions $tu.id
+                                $histAct = "PASSWORD_RESET_REQUIRED"
+                            }
+                            "revokeSessions" {
+                                $revoked = Revoke-UserAllSessions $Sessions $tu.id
+                                $histAct = "SESSIONS_REVOKED"
+                            }
+                            default { Send-Json $Res 400 '{"error":"Invalid account status action."}'; continue }
+                        }
+                        Add-AuthHistoryEntry $db $tu.id ([string]$tu.staffId) $tu.username $histAct $user.fullName "Success ($revoked session(s) revoked)" $reason
+                        Add-AuditLog $db $user $histAct "user" $tu.id "$histAct for $($tu.username) (revoked $revoked sessions). Reason: $reason"
+                        Write-DbRaw ($db | ConvertTo-Json -Depth 25)
+                        Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; accountStatus=(Get-UserAccountStatus $tu); passwordStatus=(Get-UserPasswordStatus $tu); revokedSessions=$revoked } -Depth 6)
+                        continue
+                    }
+
+                    if ($Path -eq "/api/admin/auth-history" -and $Method -eq "GET") {
+                        $fEmp = [string]$Req.QueryString["employeeId"]
+                        $fAct = [string]$Req.QueryString["action"]
+                        $hist = @($db.authHistory)
+                        if ($fEmp) { $hist = @($hist | Where-Object { $_.employeeId -eq $fEmp }) }
+                        if ($fAct) { $hist = @($hist | Where-Object { $_.action -eq $fAct }) }
+                        Send-Json $Res 200 (ConvertTo-Json @{ count=$hist.Count; history=@($hist | Select-Object -First 300) } -Depth 8)
+                        continue
+                    }
                 }
 
                 Send-Json $Res 404 '{"error":"Unknown API route"}'
