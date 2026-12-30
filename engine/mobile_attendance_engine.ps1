@@ -59,8 +59,10 @@ function Get-MobileConfig($db) {
         lateAfterTime         = if ($c -and $c.lateAfterTime) { [string]$c.lateAfterTime } else { "09:30" }
         photoRetentionDays    = if ($c -and $c.photoRetentionDays) { [int]$c.photoRetentionDays } else { 90 }
         receptionQrToken      = if ($c -and $c.receptionQrToken) { [string]$c.receptionQrToken } else { "TFCO-OFFICE-QR-2026" }
+        officeIpSyncKey       = if ($c -and $c.officeIpSyncKey) { [string]$c.officeIpSyncKey } else { "TFCO-SYNC-9K4M-7P2X-8Q5W" }
         requireOfficeRouterIp = if ($c -and $c.PSObject.Properties.Name -contains 'requireOfficeRouterIp') { [bool]$c.requireOfficeRouterIp } else { $false }
         officeRouterIps       = if ($c -and $c.officeRouterIps) { @($c.officeRouterIps | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) }) } else { @() }
+        officeRouterIpMap     = if ($c -and $c.PSObject.Properties.Name -contains 'officeRouterIpMap' -and $null -ne $c.officeRouterIpMap) { $c.officeRouterIpMap } else { [PSCustomObject]@{} }
         locationApprovers     = if ($c -and $c.PSObject.Properties.Name -contains 'locationApprovers' -and $null -ne $c.locationApprovers) { $c.locationApprovers } else {
             [PSCustomObject]@{
                 auditSupervisorId    = "usr-acat02"

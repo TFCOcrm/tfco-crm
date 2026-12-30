@@ -605,6 +605,51 @@ try {
                 continue
             }
 
+            # --- Secure Office Router IP Auto-Sync (Authenticated via X-TFCO-Sync-Key, No User Login Needed) ---
+            if ($Path -eq "/api/mobile/sync-office-ip" -and $Method -eq "POST") {
+                $dbSync = Read-Db
+                $mcfg = Get-MobileConfig $dbSync
+                $hdrKey = [string]$Req.Headers["X-TFCO-Sync-Key"]
+                if ([string]::IsNullOrWhiteSpace($hdrKey) -or $hdrKey.Trim() -ne $mcfg.officeIpSyncKey) {
+                    Send-Json $Res 403 '{"error":"Invalid or missing X-TFCO-Sync-Key."}'; continue
+                }
+                $rawB = Get-RequestBody $Req
+                $body = if (-not [string]::IsNullOrWhiteSpace($rawB)) { $rawB | ConvertFrom-Json } else { [PSCustomObject]@{} }
+                $rName = if ($body.routerName) { ([string]$body.routerName).Trim() } else { "OfficePrimary" }
+                $xff = [string]$Req.Headers["X-Forwarded-For"]
+                $cip = if (-not [string]::IsNullOrWhiteSpace($xff)) { ($xff.Split(',')[0]).Trim() } else { [string]$Req.RemoteEndPoint.Address.ToString() }
+                if ([string]::IsNullOrWhiteSpace($cip)) { Send-Json $Res 400 '{"error":"Could not detect client IP."}'; continue }
+
+                $now = Get-PktNow
+                $mapObj = if ($mcfg.officeRouterIpMap) { $mcfg.officeRouterIpMap } else { [PSCustomObject]@{} }
+                $prevIp = if ($mapObj.PSObject.Properties.Name -contains $rName) { [string]$mapObj.$rName } else { "" }
+
+                $changed = ($prevIp -ne $cip) -or (@($mcfg.officeRouterIps) -notcontains $cip)
+                if ($changed) {
+                    $mapObj | Add-Member -NotePropertyName $rName -NotePropertyValue $cip -Force
+                    # Rebuild clean allowed IP list: keep all named router IPs + any manual IPs not replaced
+                    $newIps = New-Object System.Collections.ArrayList
+                    foreach ($p in $mapObj.PSObject.Properties) {
+                        $v = ([string]$p.Value).Trim()
+                        if ($v -and ($newIps -notcontains $v)) { [void]$newIps.Add($v) }
+                    }
+                    foreach ($oldIp in @($mcfg.officeRouterIps)) {
+                        $oi = ([string]$oldIp).Trim()
+                        if ($oi -and $oi -ne $prevIp -and ($newIps -notcontains $oi)) { [void]$newIps.Add($oi) }
+                    }
+                    $mcfg | Add-Member -NotePropertyName "officeRouterIpMap" -NotePropertyValue $mapObj -Force
+                    $mcfg | Add-Member -NotePropertyName "officeRouterIps"   -NotePropertyValue $newIps.ToArray() -Force
+                    $mcfg | Add-Member -NotePropertyName "updatedAt"         -NotePropertyValue $now.utcIso -Force
+                    $mcfg | Add-Member -NotePropertyName "updatedBy"         -NotePropertyValue "AutoSync ($rName)" -Force
+                    $dbSync | Add-Member -NotePropertyName "mobileConfig"    -NotePropertyValue $mcfg -Force
+                    $sysUser = [PSCustomObject]@{ id="sys-ipsync"; fullName="Office IP AutoSync ($rName)"; role="System" }
+                    Add-AuditLog $dbSync $sysUser "OFFICE_ROUTER_IP_AUTOSYNC" "mobileConfig" $rName "Auto-updated $rName IP: $prevIp -> $cip"
+                    Write-DbRaw ($dbSync | ConvertTo-Json -Depth 25)
+                }
+                Send-Json $Res 200 (ConvertTo-Json @{ ok=$true; routerName=$rName; ip=$cip; changed=$changed; allOfficeIps=@($mcfg.officeRouterIps); syncedAtPkt=$now.pktFull } -Depth 6)
+                continue
+            }
+
             # --- Public Mobile App Download Portal Metadata (No sensitive data) ---
             if ($Path -eq "/api/mobile/public-info" -and $Method -eq "GET") {
                 $dbPub = Read-Db
@@ -4183,6 +4228,8 @@ try {
                         lateAfterTime         = if ($body.lateAfterTime) { ([string]$body.lateAfterTime).Trim() } else { $mcfg.lateAfterTime }
                         photoRetentionDays    = if ($body.photoRetentionDays) { [int]$body.photoRetentionDays } else { $mcfg.photoRetentionDays }
                         receptionQrToken      = if ($body.regenerateReceptionQr -eq $true) { "TFCO-REC-" + (Get-Date -Format "yyMMdd") + "-" + (Get-Random -Minimum 1000 -Maximum 9999) } elseif ($body.receptionQrToken) { ([string]$body.receptionQrToken).Trim() } else { $mcfg.receptionQrToken }
+                        officeIpSyncKey       = $mcfg.officeIpSyncKey
+                        officeRouterIpMap     = $mcfg.officeRouterIpMap
                         requireOfficeRouterIp = if ($null -ne $body.requireOfficeRouterIp) { [bool]$body.requireOfficeRouterIp } else { [bool]$mcfg.requireOfficeRouterIp }
                         officeRouterIps       = if ($null -ne $body.officeRouterIps) { @($body.officeRouterIps | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne "" } | Select-Object -Unique) } else { @($mcfg.officeRouterIps) }
                         releaseHistory        = $hist.ToArray()
