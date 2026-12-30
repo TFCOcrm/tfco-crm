@@ -302,6 +302,21 @@ function Save-AttendancePhoto([string]$dataDir, [string]$attId, [string]$kind, [
     }
 }
 
+function Test-OfficeRouterIpMatch([string]$clientIp, $allowedList) {
+    if ([string]::IsNullOrWhiteSpace($clientIp)) { return $false }
+    $cip = $clientIp.Trim()
+    foreach ($pat in @($allowedList)) {
+        $p = ([string]$pat).Trim()
+        if ([string]::IsNullOrWhiteSpace($p)) { continue }
+        if ($p -eq $cip) { return $true }
+        if ($p.EndsWith("*")) {
+            $pref = $p.TrimEnd("*")
+            if ($pref.Length -ge 4 -and $cip.StartsWith($pref)) { return $true }
+        }
+    }
+    return $false
+}
+
 function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir, [string]$clientIp = "") {
     $now = Get-PktNow
     $cfg = Get-MobileConfig $db
@@ -458,7 +473,7 @@ function Invoke-AttendanceCheckIn($body, $db, $user, [string]$dataDir, [string]$
     $routerIps = @($cfg.officeRouterIps | ForEach-Object { ([string]$_).Trim() } | Where-Object { $_ -ne "" })
     $routerMatched = $null
     if ($locType -eq "TFCO Office" -and $routerIps.Count -gt 0) {
-        $routerMatched = ($routerIps -contains $clientIp)
+        $routerMatched = Test-OfficeRouterIpMatch $clientIp $routerIps
         if (-not $routerMatched -and $cfg.requireOfficeRouterIp) {
             [void]$flags.Add("Not Connected to Office Wi-Fi Router (Detected IP: $clientIp)")
             $approvalStatus = "Pending Verification"
@@ -602,7 +617,7 @@ function Invoke-AttendanceCheckOut($body, $db, $user, [string]$dataDir, [string]
     }
     if ($open.workLocationType -eq "TFCO Office" -and $cfg.requireOfficeRouterIp -and @($cfg.officeRouterIps).Count -gt 0) {
         $rIps = @($cfg.officeRouterIps | ForEach-Object { ([string]$_).Trim() })
-        if ($rIps -notcontains $clientIp) {
+        if (-not (Test-OfficeRouterIpMatch $clientIp $rIps)) {
             [void]$coFlags.Add("Check-Out: Not on Office Wi-Fi Router (IP: $clientIp)")
             $open | Add-Member -NotePropertyName "approvalStatus" -NotePropertyValue "Pending Verification" -Force
         }
